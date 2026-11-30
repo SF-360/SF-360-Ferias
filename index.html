@@ -524,7 +524,7 @@
             </div>
             <div class="form-group">
               <label>Encargos Patronais (%)</label>
-              <input type="number" step="0.01" id="f-encargos-pct" value="8" title="INSS + FGTS + RAT/Terceiros" />
+              <input type="number" step="0.01" id="f-encargos-pct" value="8" title="FGTS" />
             </div>
           </div>
 
@@ -1560,7 +1560,7 @@
     const anuenioPct = Number(item.anuenioPct) || 0;
     const insal = Number(item.insalubridade) || 0;
     const peric = Number(item.periculosidade) || 0;
-    const encargosPct = Number(item.encargosPct ?? 28.8) || 0;
+    const encargosPct = Number(item.encargosPct ?? 8) || 0;
 
     const valorAnuenio = sal * (anuenioPct / 100);
     const baseRemun = sal + valorAnuenio + insal + peric;
@@ -2005,7 +2005,7 @@
       gozoFim: primeira.gozoFim,
       avisoData: primeira.avisoData,
       status: statusConsolidado,
-      encargosPct: Number(document.getElementById("f-encargos-pct").value) || 28.8,
+      encargosPct: Number(document.getElementById("f-encargos-pct").value) || 8,
       obs: document.getElementById("f-obs").value.trim(),
       _owner_id: currentUser.id
     };
@@ -2056,7 +2056,7 @@
     document.getElementById("f-insalubridade").value = r.insalubridade || 0;
     document.getElementById("f-periculosidade").value = r.periculosidade || 0;
     document.getElementById("f-aq-inicio").value = r.aqInicio || "";
-    document.getElementById("f-encargos-pct").value = r.encargosPct ?? 28.8;
+    document.getElementById("f-encargos-pct").value = r.encargosPct ?? 8;
     document.getElementById("f-obs").value = r.obs || "";
     renderParcelasFormulario(normalizarParcelas(r));
     atualizarPreviewFormulario();
@@ -2144,7 +2144,7 @@
         aqFim: r.aqFim,
         limite10m: r.limite10m,
         baseRemun: calc.baseRemun,
-        encargosPct: r.encargosPct ?? 28.8
+        encargosPct: r.encargosPct ?? 8
       }));
       const dobraTotalReg = avalParcelas.reduce((s, a) => s + a.valorDobraEstimado, 0);
 
@@ -2741,7 +2741,7 @@
             gozoFim,
             avisoData,
             status,
-            encargosPct: 28.8,
+            encargosPct: 8,
             obs: "Importado via SRA",
             historico: [criarEntradaAuditoria("Importação SRA", `Importado via planilha SRA (Salário: ${fmtBRL(salario)})`, unidade, mat, nome)],
             _owner_id: currentUser.id
