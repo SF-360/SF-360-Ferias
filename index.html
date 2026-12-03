@@ -222,7 +222,6 @@
     .calc-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
     .calc-row:last-child { border-bottom: none; font-weight: 800; color: var(--primary); font-size: 14px; padding-top: 8px; }
 
-
     .perm-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -349,9 +348,9 @@
             <div>
               <label style="font-size:11px; font-weight:700; color:var(--muted); display:block;">Ano de Referência</label>
               <select id="dash-filter-year" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border); font-size:13px;">
-                <option value="TODOS">Todos os Anos</option>
+                <option value="TODOS" selected>Todos os Anos</option>
                 <option value="2025">2025</option>
-                <option value="2026" selected>2026</option>
+                <option value="2026">2026</option>
                 <option value="2027">2027</option>
               </select>
             </div>
@@ -798,7 +797,6 @@
       </div>
     </section>
 
-
     <!-- ==================== 5B. HISTÓRICO & AUDITORIA (MASTER) ==================== -->
     <section id="tab-auditoria" class="tab-panel">
       <div class="card">
@@ -882,7 +880,7 @@
           <div class="grid-2">
             <div class="form-group" id="m-unit-group">
               <label>Unidade Permitida (exata como no cadastro SRA) *</label>
-              <input type="text" id="m-user-unit" list="lista-unidades-datalist" placeholder="Ex.: UPA MARAMBAIA / HOSPITAL REGIONAL" />
+              <input type="text" id="m-user-unit" list="lista-unidades-datalist" placeholder="Ex.: Policlinica Carajas" />
             </div>
             <div class="form-group" id="m-perms-group">
               <label>Telas / Abas Liberadas para este Usuário</label>
@@ -924,45 +922,45 @@
   </main>
 </div>
 
-  <!-- MODAL EDITAR PERMISSÕES DE USUÁRIO (MASTER) -->
-  <div id="modal-edit-user" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:200; display:flex; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; width:100%; max-width:520px; border-radius:12px; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
-      <h3 style="font-size:16px; color:var(--primary); margin-bottom:6px;">⚙️ Configurar Permissões do Usuário</h3>
-      <p id="modal-user-subtitle" style="font-size:12.5px; color:var(--muted); margin-bottom:14px;"></p>
+<!-- MODAL EDITAR PERMISSÕES DE USUÁRIO (MASTER) -->
+<div id="modal-edit-user" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:200; display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; width:100%; max-width:520px; border-radius:12px; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <h3 style="font-size:16px; color:var(--primary); margin-bottom:6px;">⚙️ Configurar Permissões do Usuário</h3>
+    <p id="modal-user-subtitle" style="font-size:12.5px; color:var(--muted); margin-bottom:14px;"></p>
 
-      <input type="hidden" id="edit-perm-uid" />
+    <input type="hidden" id="edit-perm-uid" />
 
-      <div class="form-group">
-        <label>Perfil de Acesso</label>
-        <select id="edit-perm-role">
-          <option value="unidade">Usuário de Unidade</option>
-          <option value="todas_unidades">Gestor Global (Todas Unidades — Sem Master)</option>
-          <option value="master">Administrador Master (Acesso Total)</option>
-        </select>
-      </div>
+    <div class="form-group">
+      <label>Perfil de Acesso</label>
+      <select id="edit-perm-role">
+        <option value="unidade">Usuário de Unidade</option>
+        <option value="todas_unidades">Gestor Global (Todas Unidades — Sem Master)</option>
+        <option value="master">Administrador Master (Acesso Total)</option>
+      </select>
+    </div>
 
-      <div class="form-group" id="edit-perm-unit-wrap">
-        <label>Unidade Vinculada</label>
-        <input type="text" id="edit-perm-unit" list="lista-unidades-datalist" placeholder="Nome exato da unidade" />
-      </div>
+    <div class="form-group" id="edit-perm-unit-wrap">
+      <label>Unidade Vinculada</label>
+      <input type="text" id="edit-perm-unit" list="lista-unidades-datalist" placeholder="Nome exato da unidade" />
+    </div>
 
-      <div class="form-group" id="edit-perm-abas-wrap">
-        <label>Telas Liberadas</label>
-        <div class="perm-grid" id="edit-perm-abas">
-          <label class="perm-item"><input type="checkbox" value="tab-dashboard" /> 📊 Dashboard Executivo</label>
-          <label class="perm-item"><input type="checkbox" value="tab-programacao" /> 📅 Programação de Férias</label>
-          <label class="perm-item"><input type="checkbox" value="tab-mapa" /> 🗺️ Mapa & Meses</label>
-          <label class="perm-item"><input type="checkbox" value="tab-custos" /> 💰 Custos & Encargos</label>
-          <label class="perm-item"><input type="checkbox" value="tab-import-export" /> ⇄ Importação & Exportação</label>
-        </div>
-      </div>
-
-      <div class="flex-gap" style="justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn btn-outline" id="btn-close-perm-modal">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-save-perm-modal">💾 Salvar Permissões</button>
+    <div class="form-group" id="edit-perm-abas-wrap">
+      <label>Telas Liberadas</label>
+      <div class="perm-grid" id="edit-perm-abas">
+        <label class="perm-item"><input type="checkbox" value="tab-dashboard" /> 📊 Dashboard Executivo</label>
+        <label class="perm-item"><input type="checkbox" value="tab-programacao" /> 📅 Programação de Férias</label>
+        <label class="perm-item"><input type="checkbox" value="tab-mapa" /> 🗺️ Mapa & Meses</label>
+        <label class="perm-item"><input type="checkbox" value="tab-custos" /> 💰 Custos & Encargos</label>
+        <label class="perm-item"><input type="checkbox" value="tab-import-export" /> ⇄ Importação & Exportação</label>
       </div>
     </div>
+
+    <div class="flex-gap" style="justify-content:flex-end; margin-top:16px;">
+      <button type="button" class="btn btn-outline" id="btn-close-perm-modal">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-save-perm-modal">💾 Salvar Permissões</button>
+    </div>
   </div>
+</div>
 
 <script>
   // ==================== CONFIGURAÇÃO SUPABASE ====================
@@ -979,6 +977,8 @@
 
   // ==================== ESTADO GLOBAL ====================
   let currentUser = null;
+  let realtimeChannel = null;
+  let realtimeSyncTimer = null;
   const TODAS_ABAS_OPERACIONAIS = ["tab-dashboard", "tab-programacao", "tab-mapa", "tab-custos", "tab-import-export"];
   const LABELS_ABAS = {
     "tab-dashboard": "Dashboard",
@@ -1001,9 +1001,10 @@
     return r === "master" || r === "todas_unidades" || r === "gestor_global" || u === "TODAS" ||
            currentUser?.id === GESTOR_GLOBAL_UID || em === GESTOR_GLOBAL_EMAIL;
   }
-  let registros = []; // Lista consolidada de férias/empregados
-  let logsExclusao = []; // Logs de registros excluídos
-  let ownerUserId = null; // ID do registro em ferias_usuario
+
+  let registros = [];
+  let logsExclusao = [];
+  let ownerUserId = null;
   let selectedMapaMonth = "TODOS";
   let chartMeses = null;
   let chartUnidades = null;
@@ -1014,55 +1015,15 @@
     "HEMIM",
     "HPEG",
     "HRSP",
-    "Policlínica Carajás",
-    "Policlínica Metropolitana",
-    "Policlínica Santarém",
-    "Policlínica Tucuruí",
+    "Policlinica Carajas",
+    "Policlinica Metropolitana",
+    "Policlinica Santarem",
+    "Policlinica Tucurui",
     "SEDE"
   ];
 
   // Feriados Nacionais Fixos (MM-DD) para validação do Art. 134 §3º CLT
   const FERIADOS_FIXOS = ["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"];
-
-  // ==================== NORMALIZAÇÃO CANÔNICA DE UNIDADES ====================
-  function chaveUnidade(val) {
-    return String(val || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toUpperCase();
-  }
-
-  function canonizarUnidade(val) {
-    const raw = String(val || "").replace(/\s+/g, " ").trim();
-    if (!raw) return "";
-    const k = chaveUnidade(raw);
-
-    const mapaCanonico = {
-      "BUJARU": "BUJARU",
-      "HEMIM": "HEMIM",
-      "HPEG": "HPEG",
-      "HRSP": "HRSP",
-      "SEDE": "SEDE",
-      "POLICLINICA CARAJAS": "Policlínica Carajás",
-      "POLICLINICA METROPOLITANA": "Policlínica Metropolitana",
-      "POLICLINICA SANTAREM": "Policlínica Santarém",
-      "POLICLINICA TUCURUI": "Policlínica Tucuruí"
-    };
-
-    if (mapaCanonico[k]) return mapaCanonico[k];
-
-    const existente = registros.find(r => r.unidade && chaveUnidade(r.unidade) === k);
-    if (existente) return existente.unidade.replace(/\s+/g, " ").trim();
-
-    return raw;
-  }
-
-  function mesmaUnidade(u1, u2) {
-    if (!u1 || !u2) return false;
-    return chaveUnidade(u1) === chaveUnidade(u2);
-  }
 
   // ==================== UTILITÁRIOS ====================
   const fmtBRL = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1127,7 +1088,7 @@
     return err?.message || "Erro inesperado.";
   }
 
-  // ==================== AUTENTICAÇÃO & CARREGAMENTO ====================
+  // ==================== AUTENTICAÇÃO, REALTIME & CARREGAMENTO ====================
   function showLoginMsg(text, isErr = true) {
     const el = document.getElementById("login-msg");
     el.textContent = text;
@@ -1165,9 +1126,53 @@
   });
 
   document.getElementById("btn-logout").addEventListener("click", async () => {
+    if (realtimeChannel) {
+      await sb.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
     await sb.auth.signOut();
     location.reload();
   });
+
+  function assinarRealtimeFerias() {
+    if (realtimeChannel) {
+      sb.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+    if (!currentUser) return;
+
+    realtimeChannel = sb
+      .channel("sf360-ferias-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "ferias_usuario" },
+        (payload) => {
+          const changedUid = payload?.new?.user_id || payload?.old?.user_id;
+          // Ignora eco da própria gravação imediata para evitar piscar desnecessário
+          if (changedUid && changedUid === currentUser.id && !canViewAllUnits()) return;
+
+          clearTimeout(realtimeSyncTimer);
+          realtimeSyncTimer = setTimeout(async () => {
+            try {
+              await carregarDadosSupabase();
+              const isEditingNow = Boolean(document.getElementById("edit-id")?.value);
+              const isTypingNow = document.activeElement && document.activeElement.closest("#form-ferias");
+              popularSelectsUnidades();
+              renderDashboard();
+              renderMapaProgramacao();
+              renderAbaCustos();
+              renderAuditoria();
+              if (!isEditingNow && !isTypingNow) {
+                renderTabelaProgramacoes();
+              }
+              document.getElementById("sync-status").textContent =
+                "Atualizado em tempo real às " + new Date().toLocaleTimeString("pt-BR");
+            } catch (_) {}
+          }, 250);
+        }
+      )
+      .subscribe();
+  }
 
   async function iniciarSessao(user) {
     currentUser = user;
@@ -1205,7 +1210,7 @@
       }
       currentProfile = {
         role: roleNorm,
-        unidade: canonizarUnidade(prof.unidade || ""),
+        unidade: prof.unidade || "",
         nome: prof.nome || user.email,
         permissoes_abas: abasSalvas
       };
@@ -1219,6 +1224,7 @@
     }
 
     await carregarDadosSupabase();
+    assinarRealtimeFerias();
 
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("app-screen").style.display = "flex";
@@ -1290,63 +1296,23 @@
         const arr = Array.isArray(row.dados) ? row.dados : (row.dados?.registros || []);
         const exLogs = !Array.isArray(row.dados) && Array.isArray(row.dados?.logsExclusao) ? row.dados.logsExclusao : [];
         exLogs.forEach(l => todosLogsExclusao.push(l));
-
         arr.forEach((item) => {
-          const unidadeCanon = canonizarUnidade(item.unidade || "");
           consolidado.push({
             ...item,
-            unidade: unidadeCanon,
             historico: Array.isArray(item.historico) ? item.historico : [],
-            _owner_id: row.user_id,
-            _source_user_id: row.user_id
+            _owner_id: item._owner_id || row.user_id
           });
         });
       });
     }
+    logsExclusao = todosLogsExclusao;
 
-    // Deduplica por ID de registro ou matrícula+unidade, consolidando ajustes de diferentes usuários da mesma unidade
-    const mapaPorId = new Map();
-    consolidado.forEach(item => {
-      const chave = item.id || `${chaveUnidade(item.unidade)}_${String(item.mat || "").trim()}_${String(item.nome || "").trim().toLowerCase()}`;
-      const existente = mapaPorId.get(chave);
-      if (!existente) {
-        mapaPorId.set(chave, item);
-      } else {
-        const histAnt = existente.historico || [];
-        const histNovo = item.historico || [];
-        const histMesclado = [...histAnt];
-        histNovo.forEach(h => {
-          if (!histMesclado.some(x => x.dataHora === h.dataHora && x.resumo === h.resumo)) {
-            histMesclado.push(h);
-          }
-        });
-        histMesclado.sort((a, b) => (a.dataHora || "").localeCompare(b.dataHora || ""));
-        const ultimoAnt = histAnt[histAnt.length - 1]?.dataHora || "";
-        const ultimoNovo = histNovo[histNovo.length - 1]?.dataHora || "";
-        const baseMaisRecente = ultimoNovo >= ultimoAnt ? item : existente;
-        mapaPorId.set(chave, {
-          ...existente,
-          ...baseMaisRecente,
-          unidade: canonizarUnidade(baseMaisRecente.unidade || existente.unidade || ""),
-          historico: histMesclado,
-          _owner_id: existente._owner_id || baseMaisRecente._owner_id
-        });
-      }
-    });
-
-    let listaUnificada = Array.from(mapaPorId.values());
-
-    // Filtra pela unidade canônica se não tiver permissão global (Master ou Gestor Global)
     if (!isAllUnits && currentProfile.unidade) {
-      listaUnificada = listaUnificada.filter(r => mesmaUnidade(r.unidade, currentProfile.unidade));
-      listaUnificada = listaUnificada.map(r => ({
-        ...r,
-        _owner_id: currentUser.id
-      }));
+      const uNorm = currentProfile.unidade.trim().toLowerCase();
+      consolidado = consolidado.filter(r => (r.unidade || "").trim().toLowerCase() === uNorm);
     }
 
-    logsExclusao = todosLogsExclusao;
-    registros = listaUnificada;
+    registros = consolidado;
   }
 
   async function salvarNoSupabase() {
@@ -1355,13 +1321,31 @@
       const isAllUnits = canViewAllUnits();
 
       if (!isAllUnits) {
-        const cleanList = registros.map(({ _owner_id, _source_user_id, ...rest }) => ({
-          ...rest,
-          unidade: canonizarUnidade(rest.unidade || currentProfile.unidade || "")
-        }));
+        // Mescla com eventuais registros de outros usuários da mesma unidade antes de gravar
+        const { data: latestRows } = await sb
+          .from("ferias_usuario")
+          .select("user_id, dados");
+
+        const uNorm = (currentProfile.unidade || "").trim().toLowerCase();
+        const myClean = registros.map(({ _owner_id, ...rest }) => rest);
+        const myIds = new Set(myClean.map(x => x.id));
+
+        if (Array.isArray(latestRows)) {
+          latestRows.forEach(row => {
+            if (row.user_id === currentUser.id) return;
+            const arr = Array.isArray(row.dados) ? row.dados : (row.dados?.registros || []);
+            arr.forEach(item => {
+              if ((item.unidade || "").trim().toLowerCase() === uNorm && !myIds.has(item.id)) {
+                myClean.push(item);
+                myIds.add(item.id);
+              }
+            });
+          });
+        }
+
         const payload = {
-          registros: cleanList,
-          logsExclusao: logsExclusao.filter(l => l.userEmail === currentUser.email || mesmaUnidade(l.unidade, currentProfile.unidade))
+          registros: myClean,
+          logsExclusao: logsExclusao.filter(l => l.userEmail === currentUser.email)
         };
         const { error } = await sb
           .from("ferias_usuario")
@@ -1373,11 +1357,8 @@
         registros.forEach((r) => {
           const owner = r._owner_id || currentUser.id;
           if (!grupos[owner]) grupos[owner] = [];
-          const { _owner_id, _source_user_id, ...clean } = r;
-          grupos[owner].push({
-            ...clean,
-            unidade: canonizarUnidade(clean.unidade || "")
-          });
+          const { _owner_id, ...clean } = r;
+          grupos[owner].push(clean);
         });
 
         for (const [uid, lista] of Object.entries(grupos)) {
@@ -1402,9 +1383,8 @@
   document.getElementById("btn-sync-now").addEventListener("click", async () => {
     await carregarDadosSupabase();
     atualizarTudo();
-    showAlert("Dados sincronizados e consolidados por unidade!");
+    showAlert("Dados sincronizados com sucesso!");
   });
-
 
   // ==================== AUDITORIA & HISTÓRICO DE ALTERAÇÕES ====================
   function criarEntradaAuditoria(acao, resumo, unidade, mat, nome) {
@@ -1413,7 +1393,7 @@
       usuario: currentProfile.nome || currentUser?.email || "Sistema",
       userEmail: currentUser?.email || "",
       perfil: currentProfile.role || "unidade",
-      unidade: canonizarUnidade(unidade) || "—",
+      unidade: unidade || "—",
       acao,
       mat: mat || "—",
       nome: nome || "—",
@@ -1466,18 +1446,18 @@
       (r.historico || []).forEach(h => {
         todosEventos.push({
           ...h,
-          unidade: canonizarUnidade(h.unidade || r.unidade || "—"),
+          unidade: h.unidade || r.unidade || "—",
           mat: h.mat || r.mat || "—",
           nome: h.nome || r.nome || "—"
         });
       });
     });
-    logsExclusao.forEach(l => todosEventos.push({ ...l, unidade: canonizarUnidade(l.unidade || "—") }));
+    logsExclusao.forEach(l => todosEventos.push(l));
 
     todosEventos.sort((a, b) => (b.dataHora || "").localeCompare(a.dataHora || ""));
 
     const filtrados = todosEventos.filter(ev => {
-      if (uFilter !== "TODAS" && !mesmaUnidade(ev.unidade, uFilter)) return false;
+      if (uFilter !== "TODAS" && ev.unidade !== uFilter) return false;
       if (aFilter !== "TODAS" && ev.acao !== aFilter) return false;
       if (q) {
         const blob = `${ev.usuario} ${ev.userEmail} ${ev.mat} ${ev.nome} ${ev.resumo}`.toLowerCase();
@@ -1525,7 +1505,7 @@
     alert("Histórico de Ajustes — " + (r.nome || "") + " (" + (r.mat || "") + "):\n\n" + texto);
   };
 
-  // ==================== CÁLCULOS CLT & CUSTOS (SUPORTA FRACIONAMENTO / MÚLTIPLAS LINHAS) ====================
+  // ==================== CÁLCULOS CLT & CUSTOS ====================
   function normalizarParcelas(item) {
     if (Array.isArray(item.parcelas) && item.parcelas.length > 0) {
       return item.parcelas.map(p => ({
@@ -1603,8 +1583,7 @@
 
     const valorDiaComTerco = ((Number(baseRemun) || 0) / 30) * (4 / 3);
     const fatorEncargos = 1 + ((Number(encargosPct) || 0) / 100);
-    const valorDobraSemEncargos = valorDiaComTerco * diasFora12m;
-    const valorDobraEstimado = valorDobraSemEncargos * fatorEncargos;
+    const valorDobraEstimado = (valorDiaComTerco * diasFora12m) * fatorEncargos;
 
     const mesSugestao = maxInicio12m
       ? `${MESES_NOMES[new Date(maxInicio12m + "T12:00:00").getMonth()]}/${maxInicio12m.slice(0, 4)}`
@@ -1625,8 +1604,8 @@
         valorDobraEstimado,
         msgCurta: `🚨 Dobra CLT: ${diasFora12m}d fora (${fmtBRL(valorDobraEstimado)})`,
         msgDetalhada: `🚨 RISCO DE DOBRA SALARIAL (Art. 137 CLT / Súmula 81 TST): O término em ${fmtDateBR(fimEfetivo)} ultrapassa o fim do período concessivo legal (${fmtDateBR(lim12)}). ` +
-          `São ${diasDentro}d dentro do prazo e ${diasFora12m}d fora do prazo — a dobra incide apenas sobre esses ${diasFora12m} dia(s), gerando custo extra estimado de ${fmtBRL(valorDobraEstimado)} (férias + 1/3 + encargos). ` +
-          `📅 Reprograme o mês de gozo: para ${dGozo}d sem multa, o início deve ocorrer até ${fmtDateBR(maxInicio12m)} (mês sugerido: até ${mesSugestao}; meta interna 10m até ${fmtDateBR(maxInicio10m)}).`
+          `São ${diasDentro}d dentro do prazo e ${diasFora12m}d fora do prazo — a dobra incide apenas sobre esses ${diasFora12m} dia(s), gerando custo extra estimado de ${fmtBRL(valorDobraEstimado)}. ` +
+          `📅 Reprograme o mês de gozo: para ${dGozo}d sem multa, o início deve ocorrer até ${fmtDateBR(maxInicio12m)} (mês sugerido: até ${mesSugestao}).`
       };
     }
 
@@ -1645,7 +1624,7 @@
         valorDobraEstimado: 0,
         msgCurta: `⚠️ Alerta 1a 11m (${diasFora10m}d pós-meta 10m • Sem dobra)`,
         msgDetalhada: `⚠️ ALERTA AMARELO (ZONA 1 ANO E 11 MESES / TOLERÂNCIA -30d): Esta parcela ultrapassa a meta interna de 10 meses (${fmtDateBR(lim10)}) em ${diasFora10m} dia(s), porém está ${faixaTxt}. ` +
-          `📅 Recomenda-se reprogramar o mês de gozo para iniciar até ${fmtDateBR(maxInicio10m)} (${mesSugestao10m}) para atender à meta interna de 10 meses (início máximo absoluto sem dobra para ${dGozo}d: ${fmtDateBR(maxInicio12m)}).`
+          `📅 Recomenda-se reprogramar o mês de gozo para iniciar até ${fmtDateBR(maxInicio10m)} (${mesSugestao10m}) para atender à meta interna de 10 meses.`
       };
     }
 
@@ -1767,7 +1746,7 @@
     return errosCriticos.join(" | ");
   }
 
-  // ==================== FORMULÁRIO DE PROGRAMAÇÃO (MULTI-LINHAS / FRACIONAMENTO) ====================
+  // ==================== FORMULÁRIO DE PROGRAMAÇÃO ====================
   function criarLinhaParcelaHTML(idx, p = {}) {
     const diasGozo = Number(p.diasGozo) || 30;
     const abono = Number(p.abono) || 0;
@@ -1847,7 +1826,7 @@
     container.innerHTML = arr.map((p, i) => criarLinhaParcelaHTML(i, p)).join("");
 
     container.querySelectorAll(".parcela-row").forEach(row => {
-      row.querySelector(".p-dias-gozo").addEventListener("change", () => atualizarPreviewFormulario());
+      row.querySelector(".p-dias-gozo").addEventListener("change", atualizarPreviewFormulario);
       row.querySelector(".p-abono").addEventListener("change", atualizarPreviewFormulario);
       row.querySelector(".p-gozo-inicio").addEventListener("input", atualizarPreviewFormulario);
       row.querySelector(".p-status").addEventListener("change", atualizarPreviewFormulario);
@@ -2001,9 +1980,9 @@
       }
 
       if (aval.nivel === "err") {
-        errosCriticos.push(`Linha #${idx + 1}: ${aval.diasFora12m} dia(s) após o teto legal (${fmtDateBR(lim12m)}) — dobra estimada de ${fmtBRL(aval.valorDobraEstimado)}. Reprograme o mês (início até ${fmtDateBR(aval.maxInicio12m)}).`);
+        errosCriticos.push(`Linha #${idx + 1}: ${aval.diasFora12m} dia(s) após o teto legal (${fmtDateBR(lim12m)}) — dobra estimada de ${fmtBRL(aval.valorDobraEstimado)}.`);
       } else if (aval.nivel === "warn") {
-        alertasAmarelos.push(`Linha #${idx + 1}: Ultrapassa meta de 10 meses (${fmtDateBR(lim10m)}) em ${aval.diasFora10m}d (dentro da tolerância 1a 11m / sem dobra até ${fmtDateBR(lim12m)}). Sugestão: reprogramar início para até ${fmtDateBR(aval.maxInicio10m)}.`);
+        alertasAmarelos.push(`Linha #${idx + 1}: Ultrapassa meta de 10 meses (${fmtDateBR(lim10m)}) em ${aval.diasFora10m}d.`);
       }
 
       const cp = calcularParcela(baseRemun, encargosPct, { diasGozo, abono });
@@ -2166,8 +2145,8 @@
     e.preventDefault();
     const editId = document.getElementById("edit-id").value;
     const unidadeVal = (!canViewAllUnits() && currentProfile.unidade)
-      ? canonizarUnidade(currentProfile.unidade)
-      : canonizarUnidade(document.getElementById("f-unidade").value.trim());
+      ? currentProfile.unidade
+      : document.getElementById("f-unidade").value.trim();
 
     const escalaAtual = document.getElementById("f-escala").value;
     const diasFolgaAtual = obterDiasFolgaSelecionados();
@@ -2258,7 +2237,7 @@
     await salvarNoSupabase();
     atualizarTudo();
     document.getElementById("btn-limpar-form").click();
-    showAlert("Programação salva e vinculada à unidade com sucesso!");
+    showAlert("Programação salva com sucesso!");
   });
 
   window.editarRegistro = (id) => {
@@ -2268,7 +2247,7 @@
     document.getElementById("f-mat").value = r.mat || "";
     document.getElementById("f-nome").value = r.nome || "";
     document.getElementById("f-cargo").value = r.cargo || "";
-    document.getElementById("f-unidade").value = canonizarUnidade(r.unidade || "");
+    document.getElementById("f-unidade").value = r.unidade || "";
     document.getElementById("f-admissao").value = r.admissao || "";
     document.getElementById("f-escala").value = r.escala || "5x2";
     if (Array.isArray(r.diasFolga)) {
@@ -2319,30 +2298,10 @@
 
   // ==================== RENDERIZAÇÃO DE TABELAS & FILTROS ====================
   function obterUnidadesUnicas() {
-    const mapaCanon = new Map();
-
-    if (canViewAllUnits()) {
-      UNIDADES_PADRAO_ISSAA.forEach(u => {
-        const c = canonizarUnidade(u);
-        mapaCanon.set(chaveUnidade(c), c);
-      });
-    }
-
-    registros.forEach(r => {
-      if (r.unidade) {
-        const c = canonizarUnidade(r.unidade);
-        const k = chaveUnidade(c);
-        if (!mapaCanon.has(k)) mapaCanon.set(k, c);
-      }
-    });
-
-    if (currentProfile.unidade) {
-      const c = canonizarUnidade(currentProfile.unidade);
-      const k = chaveUnidade(c);
-      if (!mapaCanon.has(k)) mapaCanon.set(k, c);
-    }
-
-    return Array.from(mapaCanon.values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const set = new Set(canViewAllUnits() ? UNIDADES_PADRAO_ISSAA : []);
+    registros.forEach(r => { if (r.unidade) set.add(r.unidade.trim()); });
+    if (currentProfile.unidade) set.add(currentProfile.unidade.trim());
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
   }
 
   function popularSelectsUnidades() {
@@ -2355,10 +2314,7 @@
       const prev = sel.value;
       sel.innerHTML = `<option value="TODAS">Todas as Unidades</option>` +
         unidades.map(u => `<option value="${u}">${u}</option>`).join("");
-      if (prev && prev !== "TODAS") {
-        const matchOpt = unidades.find(u => mesmaUnidade(u, prev));
-        if (matchOpt) sel.value = matchOpt;
-      }
+      if (unidades.includes(prev)) sel.value = prev;
     });
   }
 
@@ -2369,7 +2325,7 @@
     const hoje = new Date().toISOString().split("T")[0];
 
     const filtrados = registros.filter(r => {
-      if (uFilter !== "TODAS" && !mesmaUnidade(r.unidade, uFilter)) return false;
+      if (uFilter !== "TODAS" && r.unidade !== uFilter) return false;
       if (sFilter !== "TODOS" && r.status !== sFilter) return false;
       if (q && !(r.nome || "").toLowerCase().includes(q) && !(r.mat || "").toLowerCase().includes(q)) return false;
       return true;
@@ -2425,7 +2381,7 @@
         <tr>
           <td><strong>${r.mat || "—"}</strong></td>
           <td>${r.nome || "—"}<br><small style="color:var(--muted)">${r.cargo || ""}</small></td>
-          <td>${canonizarUnidade(r.unidade) || "—"}</td>
+          <td>${r.unidade || "—"}</td>
           <td>${fmtDateBR(r.aqInicio)} a ${fmtDateBR(r.aqFim)}</td>
           <td>${badge10m}</td>
           <td>${gozoColHtml}</td>
@@ -2454,7 +2410,7 @@
     const tbody = document.getElementById("tbody-mapa");
 
     const filtrados = registros.filter(r => {
-      if (uFilter !== "TODAS" && !mesmaUnidade(r.unidade, uFilter)) return false;
+      if (uFilter !== "TODAS" && r.unidade !== uFilter) return false;
       if (selectedMapaMonth !== "TODOS") {
         const parcelas = normalizarParcelas(r);
         const bateMes = parcelas.some(p => {
@@ -2499,7 +2455,7 @@
         <tr>
           <td><strong>${r.mat}</strong></td>
           <td>${r.nome}</td>
-          <td>${canonizarUnidade(r.unidade) || "—"}</td>
+          <td>${r.unidade || "—"}</td>
           <td>${fmtDateBR(r.limite10m)}</td>
           ${cells}
         </tr>
@@ -2557,7 +2513,7 @@
 
     const linhasCusto = [];
     registros.forEach(r => {
-      if (uFilter !== "TODAS" && !mesmaUnidade(r.unidade, uFilter)) return;
+      if (uFilter !== "TODAS" && r.unidade !== uFilter) return;
       const calcFull = calcularItem(r);
       calcFull.detalhesParcelas.forEach((dp, idx) => {
         if (mFilter !== "TODOS") {
@@ -2580,7 +2536,7 @@
           <tr>
             <td>${r.mat}</td>
             <td>${r.nome}${sufixoParc}</td>
-            <td>${canonizarUnidade(r.unidade) || "—"}</td>
+            <td>${r.unidade || "—"}</td>
             <td>${mesTxt}</td>
             <td class="text-right">${fmtBRL(cp.baseRemun)}</td>
             <td class="text-right">${fmtBRL(cp.valorFerias)}</td>
@@ -2609,8 +2565,13 @@
     const hoje = new Date().toISOString().split("T")[0];
 
     const filtrados = registros.filter(r => {
-      if (uFilter !== "TODAS" && !mesmaUnidade(r.unidade, uFilter)) return false;
-      if (yFilter !== "TODOS" && r.gozoInicio && !r.gozoInicio.startsWith(yFilter)) return false;
+      if (uFilter !== "TODAS" && r.unidade !== uFilter) return false;
+      if (yFilter !== "TODOS") {
+        const parcelas = normalizarParcelas(r);
+        const temNoAno = parcelas.some(p => p.gozoInicio && p.gozoInicio.startsWith(yFilter));
+        const semData = parcelas.every(p => !p.gozoInicio);
+        if (!temNoAno && !semData) return false;
+      }
       return true;
     });
 
@@ -2631,12 +2592,13 @@
 
       c.detalhesParcelas.forEach(dp => {
         if (dp.gozoInicio) {
+          if (yFilter !== "TODOS" && !dp.gozoInicio.startsWith(yFilter)) return;
           const m = new Date(dp.gozoInicio + "T12:00:00").getMonth();
           valoresPorMes[m] += dp.calc.total;
         }
       });
 
-      const u = canonizarUnidade(r.unidade) || "Sem Unidade";
+      const u = r.unidade || "Sem Unidade";
       if (!resumoUnidades[u]) {
         resumoUnidades[u] = { colab: 0, prog: 0, pend: 0, alerta10: 0, remunTerco: 0, encargos: 0, total: 0 };
       }
@@ -2654,7 +2616,7 @@
     document.getElementById("kpi-alert-aviso").textContent = alertAviso;
     document.getElementById("kpi-custo-total").textContent = fmtBRL(custoTotal);
 
-    const unitKeys = Object.keys(resumoUnidades).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const unitKeys = Object.keys(resumoUnidades).sort();
     document.getElementById("dash-unit-summary-body").innerHTML = unitKeys.map(u => {
       const s = resumoUnidades[u];
       return `
@@ -2820,7 +2782,8 @@
 
       if (modo === "limpar_substituir") {
         if (!isAllUnits && currentProfile.unidade) {
-          registros = registros.filter(r => !mesmaUnidade(r.unidade, currentProfile.unidade));
+          const uNorm = currentProfile.unidade.trim().toLowerCase();
+          registros = registros.filter(r => (r.unidade || "").trim().toLowerCase() !== uNorm);
         } else {
           registros = [];
         }
@@ -2845,10 +2808,10 @@
           "CARGO", "RA_CODFUNC", "FUNCAO", "TITCAR", "DESC_CARGO", "DESCRICAO_FUNCAO", "OCUPACAO"
         ])).trim();
 
-        let unidade = canonizarUnidade(String(getColVal(lineArr, [
+        let unidade = String(getColVal(lineArr, [
           "UNIDADESETORRACC", "RA_CC", "UNIDADE", "SETOR", "NOMCCU", "LOTACAO", "FILIAL", "CENTRO_CUSTO", "CENTRODECUSTO", "DEPARTAMENTO", "ESTABELECIMENTO", "LOCAL"
-        ])).trim());
-        if (!isAllUnits && currentProfile.unidade) unidade = canonizarUnidade(currentProfile.unidade);
+        ])).trim();
+        if (!isAllUnits && currentProfile.unidade) unidade = currentProfile.unidade;
 
         const salario = parseMoedaExcel(getColVal(lineArr, [
           "VALORSALARIO", "RA_SALARIO", "SALARIO", "VALSAL", "REMUNERACAO", "SALARIO_BASE", "VENCIMENTO_SALARIO"
@@ -2933,7 +2896,7 @@
             mat: mat || ant.mat,
             nome: nome || ant.nome,
             cargo: cargo || ant.cargo,
-            unidade: unidade || canonizarUnidade(ant.unidade),
+            unidade: unidade || ant.unidade,
             admissao: admissao || ant.admissao,
             salario: salario > 0 ? salario : ant.salario,
             anuenioPct: anuenioPct > 0 ? anuenioPct : (ant.anuenioPct || 0),
@@ -3016,9 +2979,10 @@
 
     const antes = registros.length;
     if (!isAllUnits && currentProfile.unidade) {
-      registros = registros.filter(r => !mesmaUnidade(r.unidade, currentProfile.unidade));
+      const uNorm = currentProfile.unidade.trim().toLowerCase();
+      registros = registros.filter(r => (r.unidade || "").trim().toLowerCase() !== uNorm);
     } else if (uFilter !== "TODAS") {
-      registros = registros.filter(r => !mesmaUnidade(r.unidade, uFilter));
+      registros = registros.filter(r => r.unidade !== uFilter);
     } else {
       registros = [];
     }
@@ -3046,7 +3010,7 @@
         RA_MAT: "001045",
         RA_NOME: "João Pedro Almeida",
         RA_CODFUNC: "Técnico de Enfermagem",
-        RA_CC: "Policlínica Carajás",
+        RA_CC: "Policlinica Carajas",
         RA_ADMISSA: "10/03/2025",
         RA_SALARIO: 2850.00,
         AQ_INICIO: "10/03/2025",
@@ -3069,7 +3033,7 @@
         Matricula: r.mat,
         Empregado: r.nome,
         Cargo: r.cargo,
-        Unidade: canonizarUnidade(r.unidade),
+        Unidade: r.unidade,
         Inicio_Aquisitivo: fmtDateBR(r.aqInicio),
         Fim_Aquisitivo: fmtDateBR(r.aqFim),
         Limite_10_Meses: fmtDateBR(r.limite10m),
@@ -3097,7 +3061,7 @@
   document.getElementById("btn-export-mapa").addEventListener("click", () => {
     const ano = document.getElementById("mapa-filter-year").value;
     const dadosMapa = registros.map(r => {
-      const row = { Matricula: r.mat, Empregado: r.nome, Unidade: canonizarUnidade(r.unidade), Limite_10m: fmtDateBR(r.limite10m) };
+      const row = { Matricula: r.mat, Empregado: r.nome, Unidade: r.unidade, Limite_10m: fmtDateBR(r.limite10m) };
       const mGozo = r.gozoInicio && r.gozoInicio.startsWith(ano) ? new Date(r.gozoInicio + "T12:00:00").getMonth() : -1;
       MESES_NOMES.forEach((mNome, idx) => { row[mNome] = (mGozo === idx) ? `${r.diasGozo}d (${fmtDateBR(r.gozoInicio)})` : ""; });
       return row;
@@ -3109,10 +3073,7 @@
   });
 
   document.getElementById("btn-export-csv").addEventListener("click", () => {
-    const ws = XLSX.utils.json_to_sheet(registros.map(({ _owner_id, _source_user_id, ...r }) => ({
-      ...r,
-      unidade: canonizarUnidade(r.unidade)
-    })));
+    const ws = XLSX.utils.json_to_sheet(registros.map(({ _owner_id, ...r }) => r));
     const csv = XLSX.utils.sheet_to_csv(ws, { FS: ";" });
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
@@ -3121,7 +3082,7 @@
     a.click();
   });
 
-  // ==================== BACKUP DIÁRIO AUTOMÁTICO, EXPORTAR PROGRAMADO NO DIA & IMPORTAR BACKUP ====================
+  // ==================== BACKUP DIÁRIO AUTOMÁTICO ====================
   const BACKUP_STORAGE_KEY = "sf360_backup_diario_v1";
 
   function obterChaveDiaHoje() {
@@ -3150,10 +3111,7 @@
       geradoEm: new Date().toISOString(),
       usuario: currentProfile.nome || currentUser?.email || "",
       unidade: canViewAllUnits() ? "Todas as Unidades" : (currentProfile.unidade || ""),
-      registros: listaBase.map(({ _owner_id, _source_user_id, ...rest }) => ({
-        ...rest,
-        unidade: canonizarUnidade(rest.unidade)
-      })),
+      registros: listaBase.map(({ _owner_id, ...rest }) => rest),
       logsExclusao: escopo === "dia" ? logsExclusao.filter(l => (l.dataHora || "").startsWith(diaHoje)) : logsExclusao
     };
   }
@@ -3231,9 +3189,9 @@
 
       listaRecebida.forEach(item => {
         if (!item || (!item.mat && !item.nome)) return;
-        let unidadeReg = canonizarUnidade(item.unidade || "");
+        let unidadeReg = item.unidade || "";
         if (!isAllUnits && currentProfile.unidade) {
-          unidadeReg = canonizarUnidade(currentProfile.unidade);
+          unidadeReg = currentProfile.unidade;
         }
         const idx = registros.findIndex(r =>
           (item.id && r.id === item.id) ||
@@ -3330,7 +3288,7 @@
             Data_Referencia: fmtDateBR(diaHoje),
             Matricula: r.mat,
             Empregado: r.nome,
-            Unidade: canonizarUnidade(r.unidade),
+            Unidade: r.unidade,
             Inicio_Ferias: fmtDateBR(r.gozoInicio),
             Fim_Ferias: fmtDateBR(r.gozoFim),
             Dias_Gozo: r.diasGozo,
@@ -3392,7 +3350,7 @@
     }, 10 * 60 * 1000);
   }
 
-  // ==================== ABA MASTER: CRIAÇÃO AUTOMÁTICA DE USUÁRIOS & PERMISSÕES POR TELA ====================
+  // ==================== ABA MASTER: USUÁRIOS & PERMISSÕES ====================
   let cacheUsuariosMaster = [];
 
   document.getElementById("m-user-role").addEventListener("change", (e) => {
@@ -3412,9 +3370,7 @@
     const email = document.getElementById("m-user-email").value.trim().toLowerCase();
     const password = document.getElementById("m-user-pass").value;
     const role = document.getElementById("m-user-role").value;
-    const unidade = (role === "master" || role === "todas_unidades")
-      ? null
-      : canonizarUnidade(document.getElementById("m-user-unit").value.trim());
+    const unidade = (role === "master" || role === "todas_unidades") ? null : document.getElementById("m-user-unit").value.trim();
 
     const abasMarcadas = role === "master"
       ? [...TODAS_ABAS_OPERACIONAIS]
@@ -3511,7 +3467,7 @@
           <td><strong>${u.nome || "—"}</strong></td>
           <td>${u.email || "—"}</td>
           <td><span class="badge ${isM ? "badge-warn" : (isGlobal ? "badge-ok" : "badge-info")}">${roleLabel}</span></td>
-          <td>${isGlobal ? "Todas as Unidades" : (canonizarUnidade(u.unidade) || "Não definida")}</td>
+          <td>${isGlobal ? "Todas as Unidades" : (u.unidade || "Não definida")}</td>
           <td>${badgesTelas}</td>
           <td class="text-center">
             <button class="btn btn-outline btn-sm" onclick="abrirModalPermissaoUsuario('${u.user_id}')">⚙️ Editar Telas & Unidade</button>
@@ -3528,7 +3484,7 @@
     document.getElementById("modal-user-subtitle").textContent = `${u.nome || ""} (${u.email || ""})`;
     const roleVal = (u.role || "unidade").toLowerCase();
     document.getElementById("edit-perm-role").value = roleVal;
-    document.getElementById("edit-perm-unit").value = canonizarUnidade(u.unidade || "");
+    document.getElementById("edit-perm-unit").value = u.unidade || "";
 
     const abas = Array.isArray(u.permissoes_abas) && u.permissoes_abas.length
       ? u.permissoes_abas
@@ -3560,9 +3516,7 @@
   document.getElementById("btn-save-perm-modal").addEventListener("click", async () => {
     const uid = document.getElementById("edit-perm-uid").value;
     const role = document.getElementById("edit-perm-role").value;
-    const unidade = (role === "master" || role === "todas_unidades")
-      ? null
-      : canonizarUnidade(document.getElementById("edit-perm-unit").value.trim());
+    const unidade = (role === "master" || role === "todas_unidades") ? null : document.getElementById("edit-perm-unit").value.trim();
     const abasMarcadas = role === "master"
       ? [...TODAS_ABAS_OPERACIONAIS]
       : Array.from(document.querySelectorAll('#edit-perm-abas input[type="checkbox"]:checked')).map(cb => cb.value);
@@ -3598,7 +3552,6 @@
     btn.addEventListener("click", () => ativarAba(btn.dataset.tab));
   });
 
-  // Listeners de filtros
   ["dash-filter-unit", "dash-filter-year"].forEach(id => document.getElementById(id).addEventListener("change", renderDashboard));
   ["search-prog", "filter-prog-unit", "filter-prog-status"].forEach(id => document.getElementById(id).addEventListener("input", renderTabelaProgramacoes));
   ["mapa-filter-unit", "mapa-filter-year"].forEach(id => document.getElementById(id).addEventListener("change", renderMapaProgramacao));
@@ -3613,7 +3566,7 @@
       Data_Hora: new Date(h.dataHora).toLocaleString("pt-BR"),
       Usuario: h.usuario,
       Email: h.userEmail,
-      Unidade: canonizarUnidade(h.unidade || r.unidade),
+      Unidade: h.unidade || r.unidade,
       Acao: h.acao,
       Matricula: h.mat || r.mat,
       Empregado: h.nome || r.nome,
@@ -3623,7 +3576,7 @@
       Data_Hora: new Date(l.dataHora).toLocaleString("pt-BR"),
       Usuario: l.usuario,
       Email: l.userEmail,
-      Unidade: canonizarUnidade(l.unidade),
+      Unidade: l.unidade,
       Acao: l.acao,
       Matricula: l.mat,
       Empregado: l.nome,
@@ -3649,7 +3602,6 @@
   atualizarPreviewFormulario();
   executarBackupAutomaticoSeNecessario();
 
-  // Verifica sessão existente ao abrir
   (async () => {
     const { data } = await sb.auth.getSession();
     if (data?.session?.user) {
