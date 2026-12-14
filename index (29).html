@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avaliação Prática de Excel - AP v13 — Administração de Pessoal | ISSAA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #e3e8e0;
+      --bg-card: #f8fafc;
+      --text-main: #2d3748;
+      --text-muted: #64748b;
+      --primary: #4c5347;
+      --primary-hover: #3d4339;
+      --border-color: #cbd5e1;
+      --accent-green: #166534;
+      --accent-gold: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Logo ISSAA */
+    .issaa-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .issaa-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .issaa-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #7f8778;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef1ec;
+      color: #a36a5e;
+      font-size: 20px;
+    }
+
+    .issaa-title-group {
+      text-align: left;
+    }
+
+    .issaa-title-group h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #4c5347;
+      line-height: 1;
+    }
+
+    .issaa-title-group span {
+      font-size: 7.5px;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .issaa-divider {
+      width: 46px;
+      height: 3px;
+      background-color: #8fb339;
+      margin-top: 12px;
+    }
+
+    /* Card Entrada Candidato */
+    .entry-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      padding: 36px 32px 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .entry-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .entry-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: #ffffff;
+      color: #1e293b;
+      transition: border-color 0.2s;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 8px 13px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .entry-footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .master-link {
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      text-decoration: underline;
+    }
+
+    .master-link:hover {
+      color: #1e293b;
+    }
+
+    .alert-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .alert-error {
+      background: linear-gradient(90deg, #fdecec 0%, #fff7f7 100%);
+      color: #7f1d1d;
+      border-left: 4px solid #b4474a;
+    }
+
+    .alert-success {
+      background: linear-gradient(90deg, #ecf6e6 0%, #f8fcf5 100%);
+      color: #2f5d27;
+      border-left: 4px solid #5f8f3a;
+    }
+
+    /* =================== LAYOUT LOGIN (idêntico à Central de Suporte) =================== */
+    body {
+      background: radial-gradient(circle at 20% 25%, #e3ebd2 0%, transparent 45%),
+                  radial-gradient(circle at 85% 80%, #dfe3cc 0%, transparent 50%),
+                  linear-gradient(160deg, #eef2e4 0%, #e6ebd8 55%, #dde2cb 100%);
+      background-attachment: fixed;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 14px;
+      border-top: 4px solid #3f5f2c; box-shadow: 0 18px 40px rgba(60, 75, 40, 0.18);
+      padding: 28px 30px 22px; font-family: Arial, sans-serif; color: #2d3527; text-align: left;
+    }
+    .login-card * { font-family: Arial, sans-serif; }
+    .login-logo { display: block; height: 64px; width: auto; margin: 0 auto; }
+    .login-divisor { width: 46px; height: 3px; border-radius: 2px; background: #8fb339; margin: 16px auto 12px; }
+    .login-titulo { text-align: center; color: #6b4a2b; font-size: 19px; font-weight: bold; margin: 0 0 20px; }
+    .login-card .campo { margin-bottom: 14px; }
+    .login-card label { display: block; font-weight: bold; font-size: 13px; color: #4a5443; margin-bottom: 5px; }
+    .login-card input {
+      width: 100%; padding: 9px; border: 1px solid #cfd6c4; border-radius: 6px;
+      background: #fff; color: #2d3527; font-size: 14px;
+    }
+    .login-card input:focus { outline: 2px solid #8fb339; outline-offset: 0; border-color: #8fb339; }
+    .login-card input.code { letter-spacing: 2px; text-transform: uppercase; font-weight: bold; }
+    .login-aviso { padding: 12px; margin-bottom: 15px; font-size: 14px; border-left: 4px solid #b42318; background: #ffe7e7; }
+    .login-aviso.sucesso { background: #e5f7e9; border-left-color: #2f855a; }
+    .botao-largo {
+      width: 100%; padding: 11px; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;
+      border: 1px solid #3f5f2c; border-radius: 8px; background: linear-gradient(180deg, #4f7536, #3f5f2c);
+    }
+    .botao-largo:hover { filter: brightness(1.08); }
+    .botao-largo:disabled { opacity: .6; cursor: wait; }
+    .login-links { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; }
+    .login-links a { color: #4f7536; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .login-links a:hover { text-decoration: underline; }
+    .login-links span, .login-links a.cinza { color: #8a917f; font-weight: normal; }
+    .issaa-logo-img { display: block; height: 56px; width: auto; margin: 0 auto; }
+
+    /* Modal Login Master */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-box h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    .modal-box p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Dashboard Master */
+    .dashboard-container {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .dash-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .dash-topbar h2 {
+      font-size: 18px;
+      color: #1e293b;
+    }
+
+    .dash-connected {
+      font-size: 12px;
+      color: var(--accent-green);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Navegação por Abas do Dashboard */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(76, 83, 71, 0.25);
+    }
+
+    .tab-counter {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .tab-btn:not(.active) .tab-counter {
+      background: #ffffff;
+      color: #334155;
+    }
+
+    /* Grid de KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Grid de Gestão de Códigos */
+    .gestao-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .gestao-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Grid das Melhores Notas (Dashboard) */
+    .podium-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .candidate-score-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      position: relative;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .candidate-score-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .candidate-score-card.rank-1 {
+      border: 2px solid #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 42%);
+    }
+
+    .candidate-score-card.rank-2 {
+      border: 1.5px solid #94a3b8;
+    }
+
+    .candidate-score-card.rank-3 {
+      border: 1.5px solid #b45309;
+    }
+
+    .card-rank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .rank-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .rank-1 .rank-badge {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .score-pill {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent-green);
+      text-align: right;
+    }
+
+    .score-pill.reprovado {
+      color: var(--danger);
+    }
+
+    .score-sub-pct {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cand-card-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .cand-card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #16a34a;
+      border-radius: 999px;
+    }
+
+    .progress-bar-fill.reprovado {
+      background: #dc2626;
+    }
+
+    .cand-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11.5px;
+      color: #475569;
+    }
+
+    /* Painéis e Tabelas */
+    .panel-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .panel-header-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header-flex h3 {
+      font-size: 15px;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      background: #647062;
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-pendente {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-concluido {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .badge-aprovado {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .badge-reprovado {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Tela Prova Excel */
+    .exam-container {
+      width: 100%;
+      max-width: 980px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .excel-grid th {
+      background: #217346;
+      color: #fff;
+      text-align: center;
+      border: 1px solid #1b5e39;
+    }
+
+    .excel-grid td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+    }
+
+    .formula-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .formula-input:focus {
+      outline: none;
+      border-color: #217346;
+      background: #f0fdf4;
+    }
+
+    .cargo-destaque-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .cargo-destaque-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .cargo-destaque-card.auxiliar {
+      border-top: 4px solid #0284c7;
+    }
+
+    .cargo-destaque-card.assistente {
+      border-top: 4px solid #16a34a;
+    }
+
+    .cargo-destaque-card.analista {
+      border-top: 4px solid #d97706;
+    }
+
+    .btn-danger-sm {
+      padding: 4px 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: #fee2e2;
+    }
+
+
+    /* =================== PROVA (planilhas modelo) =================== */
+    .exam-container { max-width: 1060px; font-family: Arial, sans-serif; border-top: 4px solid #3f5f2c; }
+    .exam-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; border-bottom:1px solid #dfe5d3; padding-bottom:14px; margin-bottom:16px; }
+    .exam-head h2 { font-size:19px; color:#6b4a2b; }
+    .exam-head p { font-size:13px; color:#64748b; margin-top:3px; }
+    .exam-instrucoes { font-size:13px; line-height:1.5; }
+    .exam-sheet { border:1px solid #dfe5d3; border-radius:12px; padding:18px; margin-top:18px; background:#fbfcf9; }
+    .exam-sheet-title { font-size:16px; color:#3f5f2c; margin-bottom:8px; }
+    .exam-sheet-info { font-size:13px; color:#374151; line-height:1.55; margin-bottom:12px; }
+    .exam-q label { font-size:13px; font-weight:normal; color:#2d3527; line-height:1.45; margin-bottom:6px; }
+    .xl-wrap { overflow-x:auto; margin-bottom:16px; border:1px solid #c6c6c6; background:#fff; }
+    .xl-grid { border-collapse:collapse; font-family: Calibri, Arial, sans-serif; font-size:13px; width:auto; min-width:100%; }
+    .xl-grid th { background:#f2f2f2; color:#444; font-weight:normal; text-align:center; border:1px solid #d4d4d4; padding:4px 8px; }
+    .xl-grid th.xl-corner { width:34px; }
+    .xl-grid th.xl-row { width:34px; }
+    .xl-grid td { border:1px solid #e1e1e1; padding:5px 9px; white-space:nowrap; min-width:70px; height:24px; color:#111; }
+    .xl-grid tr:hover td { background:inherit; }
+    .xl-grid td.xl-h { background:#e2efda; font-weight:bold; color:#2d3527; }
+    .xl-grid td.xl-t { font-weight:bold; color:#3f5f2c; }
+    .xl-grid td.xl-num { text-align:right; }
+    .xl-grid td.xl-q { background:#fff4c2; border:2px solid #d39b2a; text-align:center; font-weight:bold; color:#a16207; }
+    .grafico-builder { background:#fff; border:1px solid #dfe5d3; border-radius:10px; padding:14px; }
+    .gb-campos { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:10px; }
+    .gb-campos label { font-size:12px; font-weight:bold; color:#4a5443; margin-bottom:4px; display:block; }
+    .g-msg { font-size:12.5px; color:#64748b; margin:8px 0; }
+    #g-canvas { max-width:100%; border:1px solid #e5e7eb; border-radius:8px; }
+
+    /* =================== VISUALIZAÇÃO DA PROVA (MASTER) =================== */
+    .rv-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 14px; background:#f6f8f2; border:1px solid #dfe5d3; border-radius:10px; margin-bottom:12px; }
+    .rv-nome { font-size:17px; font-weight:800; color:#2d3527; }
+    .rv-meta { font-size:12px; color:#64748b; margin-top:3px; }
+    .rv-kpis { display:flex; gap:10px; flex-wrap:wrap; }
+    .rv-kpi { background:#fff; border:1px solid #dfe5d3; border-radius:8px; padding:6px 12px; text-align:center; min-width:76px; }
+    .rv-kpi span { display:block; font-size:10.5px; color:#64748b; text-transform:uppercase; font-weight:700; }
+    .rv-kpi strong { font-size:17px; }
+    .rv-kpi strong.ok { color:#166534; } .rv-kpi strong.nok { color:#991b1b; }
+    .rv-filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .rv-mapa { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+    .rv-bolinha { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; text-decoration:none; color:#fff; }
+    .rv-bolinha.ok { background:#16a34a; } .rv-bolinha.nok { background:#dc2626; }
+    .rv-sheet { margin-bottom:16px; }
+    .rv-sheet h4 { font-size:14.5px; color:#3f5f2c; margin-bottom:6px; }
+    .rv-sheet details { margin-bottom:8px; font-size:12.5px; } .rv-sheet summary { cursor:pointer; color:#4f7536; font-weight:600; margin-bottom:6px; }
+    .rv-q { border:1px solid #e2e8f0; border-left:5px solid; border-radius:8px; padding:10px 12px; margin-bottom:8px; background:#fff; }
+    .rv-q.ok { border-left-color:#16a34a; background:#f7fdf9; } .rv-q.nok { border-left-color:#dc2626; background:#fffafa; }
+    .rv-q-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .rv-q-num { font-weight:800; font-size:13px; color:#1e293b; }
+    .rv-q-enun { font-size:13px; color:#334155; margin-bottom:6px; line-height:1.45; }
+    .rv-linha { font-size:12.5px; margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:baseline; }
+    .rv-linha span { color:#64748b; font-weight:600; min-width:150px; }
+    .rv-linha code { font-family:Consolas, monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px; color:#0f172a; }
+    .rv-linha code.gab { background:#e5f7e9; color:#14532d; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: ENTRADA DO CANDIDATO (layout Central de Suporte) -->
+  <div id="view-entry" class="login-card">
+      <img class="login-logo" src="data:image/png;base64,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" alt="ISSAA">
+      <div class="login-divisor"></div>
+      <h1 class="login-titulo">Avaliação Prática de Excel</h1>
+
+      <div id="entry-feedback" class="login-aviso">Insira o código de acesso individual fornecido pela Administração de Pessoal.</div>
+
+      <div class="campo">
+        <label for="candidate-code">Código de acesso</label>
+        <input id="candidate-code" type="text" class="code" placeholder="EX.: XXXHFHFHF" maxlength="12" autocomplete="off">
+      </div>
+
+      <button id="btn-start-exam" class="botao-largo" type="button">Iniciar Avaliação</button>
+
+      <div class="login-links">
+        <a id="btn-forgot-code">Esqueci meu código</a>
+        <a id="btn-open-master" class="cinza">Acesso Master</a>
+      </div>
+  </div>
+
+  <!-- MODAL LOGIN MASTER (SUPABASE AUTH) -->
+  <div id="modal-master-login" class="modal-backdrop hidden">
+    <div class="login-card">
+      <img class="login-logo" src="data:image/png;base64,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" alt="ISSAA">
+      <div class="login-divisor"></div>
+      <h1 class="login-titulo">Acesso Master</h1>
+
+      <div id="master-login-feedback" class="login-aviso">Área restrita à equipe da Administração de Pessoal.</div>
+
+      <div class="campo">
+        <label for="master-email">E-mail institucional</label>
+        <input id="master-email" type="email" placeholder="seuemail@issaa.org.br" autocomplete="username">
+      </div>
+
+      <div class="campo">
+        <label for="master-password">Senha</label>
+        <input id="master-password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button id="btn-master-submit" class="botao-largo" type="button">Entrar no Sistema</button>
+
+      <div class="login-links">
+        <a id="btn-master-cancel">← Voltar</a>
+        <span>Acesso por Perfil &amp; Unidade</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 2: DASHBOARD MASTER COM ABAS -->
+  <div id="view-dashboard" class="dashboard-container hidden">
+    <div class="issaa-header">
+      <img class="issaa-logo-img" src="data:image/png;base64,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" alt="ISSAA">
+      <div class="issaa-divider"></div>
+    </div>
+
+    <div class="dash-topbar">
+      <div>
+        <h2>Gestão — Avaliação Prática de Excel - AP (Administração de Pessoal)</h2>
+        <div id="connected-user-label" class="dash-connected">Conectado como: —</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="btn-refresh-data" class="btn-secondary">Atualizar Dados</button>
+        <button id="btn-logout-master" class="btn-secondary">Sair (Modo Candidato)</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE ABAS -->
+    <div class="tabs-bar">
+      <button id="tab-btn-ranking" class="tab-btn active" onclick="alternarAba('ranking')">
+        Dashboard — Melhores Notas <span id="badge-count-concluidos" class="tab-counter">0</span>
+      </button>
+      <button id="tab-btn-vagas" class="tab-btn" onclick="alternarAba('vagas')">
+        Cadastro de Vagas <span id="badge-count-vagas" class="tab-counter">0</span>
+      </button>
+      <button id="tab-btn-codigos" class="tab-btn" onclick="alternarAba('codigos')">
+        Códigos e Candidatos <span id="badge-count-total" class="tab-counter">0</span>
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         ABA 1: DASHBOARD DAS MELHORES NOTAS EM GRID
+         ======================================================================= -->
+    <div id="tab-content-ranking">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total de Avaliados</div>
+          <div id="kpi-total" class="kpi-value">0</div>
+          <div class="kpi-sub">Provas concluídas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Média Geral (Escala 0 a 10)</div>
+          <div id="kpi-media" class="kpi-value">0,0</div>
+          <div class="kpi-sub">Nota de corte: 7,0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Melhor Nota Alcançada</div>
+          <div id="kpi-melhor" class="kpi-value">—</div>
+          <div id="kpi-melhor-nome" class="kpi-sub">Aguardando avaliações</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid #16a34a;">
+          <div class="kpi-label">Aprovados (Nota ≥ 7,0)</div>
+          <div id="kpi-aprovados" class="kpi-value" style="color:#166534;">0</div>
+          <div class="kpi-sub">Atingiram a nota mínima</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid #dc2626;">
+          <div class="kpi-label">Reprovados (Nota &lt; 7,0)</div>
+          <div id="kpi-reprovados" class="kpi-value" style="color:#991b1b;">0</div>
+          <div class="kpi-sub">Abaixo da nota 7,0</div>
+        </div>
+      </div>
+
+      <!-- Filtros do Grid de Melhores Notas -->
+      <div class="panel-box" style="margin-bottom:18px;">
+        <div class="panel-header-flex">
+          <h3>Filtro e Exportação — Melhores Notas (Critério: Nota ≥ 7,0 Aprovado | Nota &lt; 7,0 Reprovado)</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="btn-export-xlsx" class="btn-secondary">Exportar Excel (.xlsx)</button>
+            <button id="btn-export-pdf" class="btn-secondary">Exportar PDF</button>
+            <button id="btn-export-doc" class="btn-secondary">Exportar Word (.doc)</button>
+          </div>
+        </div>
+
+        <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:12.5px; font-weight:700; color:#1e293b; margin-bottom:10px;">
+            Seleção por Cargo — Melhores Notas por Função
+          </div>
+          <div id="destaques-cargo-grid" class="cargo-destaque-grid" style="margin-bottom:0;">
+            <div class="cargo-destaque-card auxiliar">
+              <div style="font-size:11px; font-weight:700; color:#0369a1; text-transform:uppercase;">1º Lugar • Auxiliar</div>
+              <div id="top-auxiliar-nome" style="font-size:15px; font-weight:700; color:#1e293b; margin:4px 0;">—</div>
+              <div id="top-auxiliar-info" style="font-size:12px; color:#64748b;">Aguardando conclusão</div>
+            </div>
+            <div class="cargo-destaque-card assistente">
+              <div style="font-size:11px; font-weight:700; color:#15803d; text-transform:uppercase;">1º Lugar • Assistente</div>
+              <div id="top-assistente-nome" style="font-size:15px; font-weight:700; color:#1e293b; margin:4px 0;">—</div>
+              <div id="top-assistente-info" style="font-size:12px; color:#64748b;">Aguardando conclusão</div>
+            </div>
+            <div class="cargo-destaque-card analista">
+              <div style="font-size:11px; font-weight:700; color:#b45309; text-transform:uppercase;">1º Lugar • Analista</div>
+              <div id="top-analista-nome" style="font-size:15px; font-weight:700; color:#1e293b; margin:4px 0;">—</div>
+              <div id="top-analista-info" style="font-size:12px; color:#64748b;">Aguardando conclusão</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Buscar Candidato ou Código</label>
+            <input type="text" id="filter-search" class="input-field" placeholder="Nome ou código..." />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Selecionar por Cargo / Perfil</label>
+            <select id="filter-perfil" class="input-field">
+              <option value="TODOS">Todos os Cargos</option>
+              <option value="Auxiliar">Auxiliar</option>
+              <option value="Assistente">Assistente</option>
+              <option value="Analista">Analista</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Filtrar por Vaga</label>
+            <select id="filter-vaga" class="input-field">
+              <option value="TODAS">Todas as Vagas</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Situação (Nota 7,0)</label>
+            <select id="filter-resultado" class="input-field">
+              <option value="TODOS">Todos (Aprovados e Reprovados)</option>
+              <option value="APROVADO">Somente Aprovados (Nota ≥ 7,0)</option>
+              <option value="REPROVADO">Somente Reprovados (Nota &lt; 7,0)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Nota Mínima (0 a 10)</label>
+            <select id="filter-nota" class="input-field">
+              <option value="0">Todas as notas (0,0 a 10,0)</option>
+              <option value="9">Nota 9,0 ou superior</option>
+              <option value="8">Nota 8,0 ou superior</option>
+              <option value="7">Nota 7,0 ou superior (Aprovados)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GRID DE CARDS DOS MELHORES CANDIDATOS -->
+        <h4 style="font-size:13px; color:#334155; margin-bottom:12px;">Cards de Desempenho (Ordenados pela Maior Nota)</h4>
+        <div id="podium-grid" class="podium-cards-grid">
+          <p style="font-size:13px; color:#64748b;">Nenhuma avaliação concluída ainda.</p>
+        </div>
+      </div>
+
+      <!-- DESEMPENHO POR QUESTÃO -->
+      <div class="panel-box" style="margin-bottom:18px;">
+        <div class="panel-header-flex">
+          <h3>Desempenho por Questão — quem acertou e quem errou cada questão</h3>
+        </div>
+        <div id="desempenho-questoes"><p style="font-size:13px; color:#64748b;">Nenhuma avaliação concluída ainda.</p></div>
+      </div>
+
+      <!-- TABELA DETALHADA DO RANKING -->
+      <div class="panel-box">
+        <div class="panel-header-flex">
+          <h3>Tabela Geral — Ranking Completo das Melhores Notas</h3>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="ranking-table">
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Nome do Candidato</th>
+                <th>Perfil</th>
+                <th>Vaga Destino</th>
+                <th>Acertos</th>
+                <th>Nota (0-10)</th>
+                <th>Aproveitamento</th>
+                <th>Situação</th>
+                <th>Código</th>
+                <th>Concluído em</th>
+                <th>Prova</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ranking">
+              <tr><td colspan="11" style="text-align:center; color:#64748b;">Nenhuma avaliação concluída ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         ABA 2: CADASTRO DE VAGAS
+         ======================================================================= -->
+    <div id="tab-content-vagas" class="hidden">
+      <div class="gestao-grid">
+        <div class="panel-box">
+          <h3 style="font-size:15px; margin-bottom:14px;">Cadastrar Nova Vaga</h3>
+          <div class="form-group">
+            <label for="new-vaga-titulo">Título / Nome da Vaga *</label>
+            <input type="text" id="new-vaga-titulo" class="input-field" placeholder="Ex.: Auxiliar de Administração de Pessoal" />
+          </div>
+          <div class="form-group">
+            <label for="new-vaga-cargo">Cargo / Perfil *</label>
+            <select id="new-vaga-cargo" class="input-field">
+              <option value="Auxiliar">Auxiliar</option>
+              <option value="Assistente">Assistente</option>
+              <option value="Analista">Analista</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-vaga-unidade">Unidade / Setor (Opcional)</label>
+            <input type="text" id="new-vaga-unidade" class="input-field" placeholder="Ex.: SEDE / Administração de Pessoal" />
+          </div>
+          <button id="btn-save-vaga" class="btn-primary">Incluir Vaga</button>
+          <div id="vaga-feedback" class="alert-msg hidden"></div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-header-flex">
+            <h3>Vagas Cadastradas</h3>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="filter-vagas-cargo" class="input-field" style="width:auto; padding:6px 10px; font-size:12px;">
+                <option value="TODOS">Todos os Cargos</option>
+                <option value="Auxiliar">Auxiliar</option>
+                <option value="Assistente">Assistente</option>
+                <option value="Analista">Analista</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto; max-height:480px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vaga</th>
+                  <th>Cargo</th>
+                  <th>Unidade / Setor</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vagas">
+                <tr><td colspan="4" style="text-align:center; color:#64748b;">Nenhuma vaga cadastrada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         ABA 3: CÓDIGOS E CANDIDATOS
+         ======================================================================= -->
+    <div id="tab-content-codigos" class="hidden">
+      <div class="gestao-grid">
+        <!-- Coluna Esquerda: Formulário de Geração -->
+        <div class="panel-box">
+          <h3 style="font-size:15px; margin-bottom:14px;">Gerar Novo Código de Acesso</h3>
+          <div class="form-group">
+            <label for="new-cand-name">Nome do Candidato *</label>
+            <input type="text" id="new-cand-name" class="input-field" placeholder="Ex.: Maria José" />
+          </div>
+          <div class="form-group">
+            <label for="new-cand-perfil">Cargo / Perfil da Prova *</label>
+            <select id="new-cand-perfil" class="input-field">
+              <option value="Auxiliar">Auxiliar</option>
+              <option value="Assistente">Assistente</option>
+              <option value="Analista">Analista</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-cand-vaga-select">Selecionar Vaga Cadastrada</label>
+            <select id="new-cand-vaga-select" class="input-field">
+              <option value="">— Selecione uma vaga ou digite abaixo —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-cand-vaga">Vaga Destino (Opcional)</label>
+            <input type="text" id="new-cand-vaga" class="input-field" placeholder="Ex.: Assistente de Administração de Pessoal" />
+          </div>
+          <button id="btn-generate-code" class="btn-primary">Gerar Código Individual</button>
+          <div id="dash-feedback" class="alert-msg hidden"></div>
+        </div>
+
+        <!-- Coluna Direita: Lista Completa de Códigos -->
+        <div class="panel-box">
+          <div class="panel-header-flex">
+            <h3>Códigos Gerados (Pendentes e Concluídos)</h3>
+            <span id="pendentes-resumo" class="badge badge-pendente">0 pendentes</span>
+          </div>
+          <div style="overflow-x:auto; max-height:480px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Candidato</th>
+                  <th>Perfil</th>
+                  <th>Vaga Destino</th>
+                  <th>Status</th>
+                  <th>Situação Final</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-codigos">
+                <tr><td colspan="7" style="text-align:center; color:#64748b;">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 3: PROVA PRÁTICA DE EXCEL DO CANDIDATO -->
+  <div id="view-exam" class="exam-container hidden">
+    <div class="exam-head">
+      <div>
+        <h2>Avaliação Prática de Excel — Administração de Pessoal</h2>
+        <p id="exam-candidate-info">Candidato: —</p>
+      </div>
+      <span class="badge badge-pendente">Em andamento • <span id="exam-total-questoes">0</span> questões</span>
+    </div>
+
+    <div class="login-aviso sucesso exam-instrucoes">
+      <strong>Instruções:</strong> analise as planilhas modelo e digite, em cada questão, a fórmula do Excel que deve ser inserida na célula indicada,
+      sempre começando com <strong>=</strong>. As colunas (A, B, C...) e as linhas (1, 2, 3...) são as mesmas da planilha.
+      Pode usar o nome das funções em português ou inglês. Ao final, clique em <strong>Finalizar e Enviar Avaliação</strong> — depois de enviada, a prova não pode ser refeita.
+      <div style="margin-top:8px;"><button type="button" id="btn-baixar-modelo" class="btn-secondary">Baixar planilha modelo (.xlsx)</button></div>
+    </div>
+
+    <div id="exam-body"></div>
+
+    <button id="btn-submit-exam" class="botao-largo" style="margin-top:14px;">Finalizar e Enviar Avaliação</button>
+    <div id="exam-feedback" class="alert-msg hidden"></div>
+  </div>
+
+  <!-- MODAL RESPOSTAS (MASTER) -->
+  <div id="modal-respostas" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:1000px; max-height:90vh; overflow:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Prova do Candidato — Acertos e Erros</h3>
+        <button class="btn-secondary" onclick="document.getElementById('modal-respostas').classList.add('hidden')">Fechar</button>
+      </div>
+      <div id="respostas-conteudo" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO SUPABASE E CONTROLE DE ACESSO ISSAA
+    // =========================================================================
+    const SUPABASE_URL = "https://shhgpzeqarubmhltcodl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3K6aSNkloIEHh3nLNq83Pg_aZkKh5KY";
+    const TABELA_AVALIACOES = "avaliacoes_issaa";
+    const NOTA_CORTE = 7.0; // Nota >= 7,0 = APROVADO | Nota < 7,0 = REPROVADO
+
+    const USUARIOS_AUTORIZADOS = [
+      "ssacramento@issaa.org.br",
+      "gestaorhissaa@issaa.org.br"
+    ];
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let candidatoAtual = null;
+    let listaRegistros = [];
+    let listaVagas = [];
+    const TABELA_VAGAS = "vagas_issaa";
+    const STORAGE_VAGAS_KEY = "issaa_vagas_cadastro_v8";
+
+    // Calcula nota na escala de 0 a 10 com base no percentual (0 a 100)
+    function calcularNotaEscala10(percentual) {
+      return Number((Number(percentual || 0) / 10).toFixed(1));
+    }
+
+    function formatarNotaBR(nota) {
+      return Number(nota || 0).toFixed(1).replace(".", ",");
+    }
+
+    function obterSituacaoAprovacao(percentual) {
+      const nota = calcularNotaEscala10(percentual);
+      return nota >= NOTA_CORTE ? "APROVADO" : "REPROVADO";
+    }
+
+    function mostrarTela(telaId) {
+      ["view-entry", "view-dashboard", "view-exam"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(telaId).classList.remove("hidden");
+    }
+
+    function alternarAba(aba) {
+      const isRanking = aba === "ranking";
+      const isVagas = aba === "vagas";
+      const isCodigos = aba === "codigos";
+
+      document.getElementById("tab-content-ranking").classList.toggle("hidden", !isRanking);
+      document.getElementById("tab-content-vagas").classList.toggle("hidden", !isVagas);
+      document.getElementById("tab-content-codigos").classList.toggle("hidden", !isCodigos);
+
+      document.getElementById("tab-btn-ranking").classList.toggle("active", isRanking);
+      document.getElementById("tab-btn-vagas").classList.toggle("active", isVagas);
+      document.getElementById("tab-btn-codigos").classList.toggle("active", isCodigos);
+    }
+
+    function mostrarMensagem(elId, texto, tipo = "error") {
+      const el = document.getElementById(elId);
+      if (el.classList.contains("login-aviso")) {
+        el.textContent = texto;
+        el.classList.toggle("sucesso", tipo === "success");
+        return;
+      }
+      el.textContent = texto;
+      el.className = `alert-msg ${tipo === "success" ? "alert-success" : "alert-error"}`;
+      el.classList.remove("hidden");
+    }
+
+    function copiarCodigo(codigo) {
+      navigator.clipboard.writeText(codigo);
+      mostrarMensagem("dash-feedback", `Código ${codigo} copiado para a área de transferência!`, "success");
+    }
+
+    // =========================================================================
+    // VERIFICAÇÃO DE USUÁRIO AUTORIZADO NO SUPABASE AUTH
+    // =========================================================================
+    async function verificarUsuarioSupabase() {
+      const { data: { user }, error } = await supabaseClient.auth.getUser();
+      if (error || !user || !user.email) {
+        return { autorizado: false, email: null };
+      }
+      const emailNormalizado = user.email.trim().toLowerCase();
+      const autorizado = USUARIOS_AUTORIZADOS.includes(emailNormalizado);
+      return { autorizado, email: emailNormalizado };
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const status = await verificarUsuarioSupabase();
+      if (status.autorizado) {
+        document.getElementById("connected-user-label").textContent = `Conectado como: ${status.email}`;
+        mostrarTela("view-dashboard");
+        await carregarDadosDashboard();
+      }
+    });
+
+    document.getElementById("btn-open-master").addEventListener("click", async () => {
+      const status = await verificarUsuarioSupabase();
+      if (status.autorizado) {
+        document.getElementById("connected-user-label").textContent = `Conectado como: ${status.email}`;
+        mostrarTela("view-dashboard");
+        await carregarDadosDashboard();
+      } else {
+        mostrarMensagem("master-login-feedback", "Área restrita à equipe da Administração de Pessoal.");
+        document.getElementById("modal-master-login").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-forgot-code").addEventListener("click", () => {
+      mostrarMensagem("entry-feedback", "Solicite um novo código à Administração de Pessoal do ISSAA.", "success");
+    });
+
+    document.getElementById("candidate-code").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btn-start-exam").click();
+    });
+
+    document.getElementById("master-password").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btn-master-submit").click();
+    });
+
+    document.getElementById("btn-master-cancel").addEventListener("click", () => {
+      document.getElementById("modal-master-login").classList.add("hidden");
+    });
+
+    document.getElementById("btn-master-submit").addEventListener("click", async () => {
+      const email = document.getElementById("master-email").value.trim().toLowerCase();
+      const password = document.getElementById("master-password").value;
+
+      if (!USUARIOS_AUTORIZADOS.includes(email)) {
+        mostrarMensagem("master-login-feedback", "Acesso negado: e-mail não autorizado pela Administração de Pessoal.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      if (error || !data.user) {
+        mostrarMensagem("master-login-feedback", "Falha na autenticação: verifique suas credenciais institucionais.");
+        return;
+      }
+
+      document.getElementById("modal-master-login").classList.add("hidden");
+      document.getElementById("connected-user-label").textContent = `Conectado como: ${email}`;
+      mostrarTela("view-dashboard");
+      await carregarDadosDashboard();
+    });
+
+    document.getElementById("btn-logout-master").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      mostrarTela("view-entry");
+    });
+
+    // =========================================================================
+    // DASHBOARD MASTER: GERAR CÓDIGO E RENDERIZAR ABAS
+    // =========================================================================
+    function gerarCodigoAleatorio(tamanho = 9) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < tamanho; i++) {
+        res += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return res;
+    }
+
+    document.getElementById("btn-generate-code").addEventListener("click", async () => {
+      const statusAuth = await verificarUsuarioSupabase();
+      if (!statusAuth.autorizado) {
+        mostrarMensagem("dash-feedback", "Sessão expirada ou usuário não autorizado.");
+        return;
+      }
+
+      const nome = document.getElementById("new-cand-name").value.trim();
+      const perfil = document.getElementById("new-cand-perfil").value;
+      const vaga = document.getElementById("new-cand-vaga").value.trim();
+
+      if (!nome) {
+        mostrarMensagem("dash-feedback", "Informe o nome do candidato.");
+        return;
+      }
+
+      const codigo = gerarCodigoAleatorio(9);
+
+      const { error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .insert([{
+          codigo: codigo,
+          codigo_convite: codigo,
+          candidato_nome: nome,
+          nome_completo: nome,
+          perfil: perfil,
+          vaga_destino: vaga || "Administração de Pessoal",
+          status: "PENDENTE",
+          acertos: 0,
+          percentual: 0,
+          criado_por: statusAuth.email
+        }]);
+
+      if (error) {
+        const dica = /not-null|check constraint/i.test(error.message)
+          ? " — Rode o script SQL de correção no Supabase (SQL Editor) e tente novamente."
+          : "";
+        mostrarMensagem("dash-feedback", "Erro ao salvar código no Supabase: " + error.message + dica);
+        return;
+      }
+
+      document.getElementById("new-cand-name").value = "";
+      document.getElementById("new-cand-vaga").value = "";
+      mostrarMensagem("dash-feedback", `Código ${codigo} gerado com sucesso para ${nome}!`, "success");
+      await carregarDadosDashboard();
+    });
+
+    document.getElementById("btn-refresh-data").addEventListener("click", carregarDadosDashboard);
+
+    // Eventos de filtro da Aba 1
+    ["filter-search", "filter-resultado", "filter-perfil", "filter-vaga", "filter-nota"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => renderizarAbaMelhoresNotas(listaRegistros));
+      document.getElementById(id).addEventListener("change", () => renderizarAbaMelhoresNotas(listaRegistros));
+    });
+
+    document.getElementById("filter-vagas-cargo").addEventListener("change", () => renderizarAbaVagas(listaVagas));
+
+    document.getElementById("new-cand-vaga-select").addEventListener("change", (e) => {
+      if (e.target.value) {
+        document.getElementById("new-cand-vaga").value = e.target.value;
+      }
+    });
+
+    async function carregarVagas() {
+      let vagasCarregadas = [];
+      try {
+        const { data, error } = await supabaseClient
+          .from(TABELA_VAGAS)
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          vagasCarregadas = data;
+        }
+      } catch (_) {}
+
+      if (vagasCarregadas.length === 0) {
+        try {
+          const raw = localStorage.getItem(STORAGE_VAGAS_KEY);
+          if (raw) vagasCarregadas = JSON.parse(raw);
+        } catch (_) {}
+      }
+
+      listaVagas = vagasCarregadas;
+      renderizarAbaVagas(listaVagas);
+      atualizarSelectsVagas();
+    }
+
+    function salvarVagasLocal(vagas) {
+      localStorage.setItem(STORAGE_VAGAS_KEY, JSON.stringify(vagas));
+    }
+
+    document.getElementById("btn-save-vaga").addEventListener("click", async () => {
+      const titulo = document.getElementById("new-vaga-titulo").value.trim();
+      const cargo = document.getElementById("new-vaga-cargo").value;
+      const unidade = document.getElementById("new-vaga-unidade").value.trim();
+
+      if (!titulo) {
+        mostrarMensagem("vaga-feedback", "Informe o título da vaga.");
+        return;
+      }
+
+      const novaVaga = {
+        id: "vaga_" + Date.now(),
+        titulo,
+        cargo,
+        unidade: unidade || "Administração de Pessoal",
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        const { error } = await supabaseClient.from(TABELA_VAGAS).insert([{
+          titulo,
+          cargo,
+          unidade: unidade || "Administração de Pessoal"
+        }]);
+        if (error) {
+          listaVagas = [novaVaga, ...listaVagas];
+          salvarVagasLocal(listaVagas);
+        }
+      } catch (_) {
+        listaVagas = [novaVaga, ...listaVagas];
+        salvarVagasLocal(listaVagas);
+      }
+
+      document.getElementById("new-vaga-titulo").value = "";
+      document.getElementById("new-vaga-unidade").value = "";
+      mostrarMensagem("vaga-feedback", `Vaga "${titulo}" (${cargo}) incluída com sucesso!`, "success");
+      await carregarVagas();
+    });
+
+    async function excluirVaga(idOuTitulo) {
+      if (!confirm("Deseja realmente excluir esta vaga?")) return;
+      try {
+        await supabaseClient.from(TABELA_VAGAS).delete().eq("id", idOuTitulo);
+      } catch (_) {}
+
+      listaVagas = listaVagas.filter(v => String(v.id) !== String(idOuTitulo) && v.titulo !== idOuTitulo);
+      salvarVagasLocal(listaVagas);
+      renderizarAbaVagas(listaVagas);
+      atualizarSelectsVagas();
+      mostrarMensagem("vaga-feedback", "Vaga excluída.", "success");
+    }
+
+    async function excluirRegistroAvaliacao(codigo) {
+      if (!confirm(`Deseja realmente excluir o registro do código ${codigo}?`)) return;
+
+      const { error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .delete()
+        .eq("codigo", codigo);
+
+      if (error) {
+        mostrarMensagem("dash-feedback", "Erro ao excluir registro: " + error.message);
+        return;
+      }
+
+      mostrarMensagem("dash-feedback", `Registro ${codigo} excluído com sucesso.`, "success");
+      await carregarDadosDashboard();
+    }
+
+    function renderizarAbaVagas(vagas) {
+      const cargoFiltro = document.getElementById("filter-vagas-cargo").value;
+      const filtradas = vagas.filter(v => cargoFiltro === "TODOS" || v.cargo === cargoFiltro);
+      document.getElementById("badge-count-vagas").textContent = vagas.length;
+
+      const tbody = document.getElementById("tbody-vagas");
+      if (filtradas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">Nenhuma vaga cadastrada para este filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtradas.map(v => `
+        <tr>
+          <td><strong>${v.titulo}</strong></td>
+          <td><span class="badge badge-concluido">${v.cargo}</span></td>
+          <td>${v.unidade || "—"}</td>
+          <td>
+            <button class="btn-danger-sm" onclick="excluirVaga('${String(v.id || v.titulo).replace(/'/g, "")}')">Excluir</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function atualizarSelectsVagas() {
+      const selectCadastro = document.getElementById("new-cand-vaga-select");
+      const selectFiltro = document.getElementById("filter-vaga");
+      const vagasUnicas = [...new Set([
+        ...listaVagas.map(v => v.titulo),
+        ...listaRegistros.map(r => r.vaga_destino).filter(Boolean)
+      ])];
+
+      selectCadastro.innerHTML = `<option value="">— Selecione uma vaga ou digite abaixo —</option>` +
+        listaVagas.map(v => `<option value="${v.titulo}">${v.titulo} (${v.cargo})</option>`).join("");
+
+      const valorAtualFiltro = selectFiltro.value;
+      selectFiltro.innerHTML = `<option value="TODAS">Todas as Vagas</option>` +
+        vagasUnicas.map(v => `<option value="${v}">${v}</option>`).join("");
+      if (vagasUnicas.includes(valorAtualFiltro)) {
+        selectFiltro.value = valorAtualFiltro;
+      }
+    }
+
+    async function carregarDadosDashboard() {
+      const { data, error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        mostrarMensagem("dash-feedback", "Erro ao carregar registros: " + error.message);
+        return;
+      }
+
+      listaRegistros = data || [];
+      await carregarVagas();
+      renderizarAbaMelhoresNotas(listaRegistros);
+      renderizarAbaCodigos(listaRegistros);
+    }
+
+    function atualizarDestaquesPorCargo(concluidos) {
+      const cargos = [
+        { key: "Auxiliar", nomeId: "top-auxiliar-nome", infoId: "top-auxiliar-info" },
+        { key: "Assistente", nomeId: "top-assistente-nome", infoId: "top-assistente-info" },
+        { key: "Analista", nomeId: "top-analista-nome", infoId: "top-analista-info" }
+      ];
+
+      cargos.forEach(c => {
+        const doCargo = concluidos
+          .filter(r => (r.perfil || "").toLowerCase() === c.key.toLowerCase())
+          .sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0));
+
+        if (doCargo.length > 0) {
+          const top = doCargo[0];
+          const nota = calcularNotaEscala10(top.percentual);
+          const situacao = nota >= NOTA_CORTE ? "APROVADO" : "REPROVADO";
+          document.getElementById(c.nomeId).textContent = `${top.candidato_nome} — Nota ${formatarNotaBR(nota)}`;
+          document.getElementById(c.infoId).textContent = `${situacao} • ${top.percentual}% (${top.acertos}/${top.total_questoes || totalQuestoes(top.perfil)}) • ${top.vaga_destino || c.key}`;
+        } else {
+          document.getElementById(c.nomeId).textContent = "—";
+          document.getElementById(c.infoId).textContent = `Sem avaliados em ${c.key}`;
+        }
+      });
+    }
+
+    function renderizarAbaMelhoresNotas(registros) {
+      const concluidos = registros.filter(r => r.status === "CONCLUIDO");
+      document.getElementById("badge-count-concluidos").textContent = concluidos.length;
+      atualizarDestaquesPorCargo(concluidos);
+
+      // KPIs Gerais
+      document.getElementById("kpi-total").textContent = concluidos.length;
+      if (concluidos.length > 0) {
+        const ordenadosGeral = [...concluidos].sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0));
+        const somaNotas = concluidos.reduce((acc, r) => acc + calcularNotaEscala10(r.percentual), 0);
+        const mediaNota = somaNotas / concluidos.length;
+        const melhorNota = calcularNotaEscala10(ordenadosGeral[0].percentual);
+        const aprovados = concluidos.filter(r => calcularNotaEscala10(r.percentual) >= NOTA_CORTE).length;
+        const reprovados = concluidos.length - aprovados;
+
+        document.getElementById("kpi-media").textContent = formatarNotaBR(mediaNota);
+        document.getElementById("kpi-melhor").textContent = formatarNotaBR(melhorNota);
+        document.getElementById("kpi-melhor-nome").textContent = `${ordenadosGeral[0].candidato_nome} (${ordenadosGeral[0].percentual}%)`;
+        document.getElementById("kpi-aprovados").textContent = aprovados;
+        document.getElementById("kpi-reprovados").textContent = reprovados;
+      } else {
+        document.getElementById("kpi-media").textContent = "0,0";
+        document.getElementById("kpi-melhor").textContent = "—";
+        document.getElementById("kpi-melhor-nome").textContent = "Aguardando avaliações";
+        document.getElementById("kpi-aprovados").textContent = "0";
+        document.getElementById("kpi-reprovados").textContent = "0";
+      }
+
+      // Aplicar Filtros
+      const termo = document.getElementById("filter-search").value.trim().toLowerCase();
+      const resultadoFiltro = document.getElementById("filter-resultado").value;
+      const perfilFiltro = document.getElementById("filter-perfil").value;
+      const vagaFiltro = document.getElementById("filter-vaga").value;
+      const notaMin = Number(document.getElementById("filter-nota").value || 0);
+
+      const rankingFiltrado = concluidos
+        .filter(r => {
+          const nota = calcularNotaEscala10(r.percentual);
+          const situacao = obterSituacaoAprovacao(r.percentual);
+
+          const matchTexto =
+            !termo ||
+            (r.candidato_nome || r.nome_completo || "").toLowerCase().includes(termo) ||
+            (r.vaga_destino || "").toLowerCase().includes(termo) ||
+            ((r.codigo || r.codigo_convite) || "").toLowerCase().includes(termo);
+          const matchResultado = resultadoFiltro === "TODOS" || situacao === resultadoFiltro;
+          const matchPerfil = perfilFiltro === "TODOS" || (r.perfil || "").toLowerCase() === perfilFiltro.toLowerCase();
+          const matchVaga = vagaFiltro === "TODAS" || (r.vaga_destino || "") === vagaFiltro;
+          const matchNota = nota >= notaMin;
+          return matchTexto && matchResultado && matchPerfil && matchVaga && matchNota;
+        })
+        .sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0));
+
+      renderizarDesempenhoQuestoes(rankingFiltrado);
+      const podiumGrid = document.getElementById("podium-grid");
+      const tbodyRanking = document.getElementById("tbody-ranking");
+
+      if (rankingFiltrado.length === 0) {
+        podiumGrid.innerHTML = `<p style="font-size:13px; color:#64748b;">Nenhum candidato concluído encontrado com os filtros selecionados.</p>`;
+        tbodyRanking.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#64748b;">Nenhuma avaliação concluída encontrada.</td></tr>`;
+        return;
+      }
+
+      // Renderiza Grid de Cards
+      podiumGrid.innerHTML = rankingFiltrado.map((r, idx) => {
+        const pos = idx + 1;
+        const rankClass = pos <= 3 ? `rank-${pos}` : "";
+        const pct = Number(r.percentual || 0);
+        const nota = calcularNotaEscala10(pct);
+        const aprovado = nota >= NOTA_CORTE;
+        const situacaoTexto = aprovado ? "APROVADO" : "REPROVADO";
+        const badgeSituacaoClass = aprovado ? "badge-aprovado" : "badge-reprovado";
+        const dataFmt = r.concluido_em ? new Date(r.concluido_em).toLocaleDateString("pt-BR") : "—";
+
+        return `
+          <div class="candidate-score-card ${rankClass}">
+            <div>
+              <div class="card-rank-header">
+                <div>
+                  <span class="rank-badge">${pos}º Lugar</span>
+                  <span class="badge ${badgeSituacaoClass}" style="margin-left:4px;">${situacaoTexto}</span>
+                </div>
+                <div class="score-pill ${aprovado ? "" : "reprovado"}">
+                  Nota ${formatarNotaBR(nota)}
+                  <span class="score-sub-pct">${pct}% de acertos</span>
+                </div>
+              </div>
+              <div class="cand-card-name">${(r.candidato_nome || r.nome_completo)}</div>
+              <div class="cand-card-meta">
+                <strong>Cargo:</strong> ${r.perfil}<br>
+                <strong>Vaga:</strong> ${r.vaga_destino || "Administração de Pessoal"}
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill ${aprovado ? "" : "reprovado"}" style="width:${pct}%;"></div>
+              </div>
+            </div>
+            <div class="cand-card-footer">
+              <span><strong>Acertos:</strong> ${r.acertos}/${r.total_questoes || totalQuestoes(r.perfil)}</span>
+              <span>Cód: ${(r.codigo || r.codigo_convite)} • ${dataFmt}</span>
+            </div>
+            <div style="margin-top:10px;">
+              <button class="btn-secondary" style="width:100%;" onclick="verRespostas('${r.codigo || r.codigo_convite}')">Ver prova completa (acertos e erros)</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Renderiza Tabela Geral
+      tbodyRanking.innerHTML = rankingFiltrado.map((r, idx) => {
+        const pct = Number(r.percentual || 0);
+        const nota = calcularNotaEscala10(pct);
+        const aprovado = nota >= NOTA_CORTE;
+        const situacaoTexto = aprovado ? "APROVADO" : "REPROVADO";
+        const badgeSituacaoClass = aprovado ? "badge-aprovado" : "badge-reprovado";
+
+        return `
+          <tr>
+            <td><strong>${idx + 1}º</strong></td>
+            <td><strong>${(r.candidato_nome || r.nome_completo)}</strong></td>
+            <td>${r.perfil}</td>
+            <td>${r.vaga_destino || "—"}</td>
+            <td>${r.acertos}/${r.total_questoes || totalQuestoes(r.perfil)}</td>
+            <td><strong>${formatarNotaBR(nota)}</strong></td>
+            <td>${pct}%</td>
+            <td><span class="badge ${badgeSituacaoClass}">${situacaoTexto}</span></td>
+            <td>${(r.codigo || r.codigo_convite)}</td>
+            <td>${r.concluido_em ? new Date(r.concluido_em).toLocaleString("pt-BR") : "—"}</td>
+            <td><button class="btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="verRespostas('${r.codigo || r.codigo_convite}')">Ver prova</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderizarAbaCodigos(registros) {
+      const pendentes = registros.filter(r => r.status !== "CONCLUIDO");
+      document.getElementById("badge-count-total").textContent = registros.length;
+      document.getElementById("pendentes-resumo").textContent = `${pendentes.length} pendentes`;
+
+      const tbodyCodigos = document.getElementById("tbody-codigos");
+      if (registros.length === 0) {
+        tbodyCodigos.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Nenhum código gerado ainda.</td></tr>`;
+        return;
+      }
+
+      tbodyCodigos.innerHTML = registros.map(r => {
+        const cod = (r.codigo || r.codigo_convite);
+        let situacaoHtml = `<span style="color:#64748b;">Aguardando prova</span>`;
+        if (r.status === "CONCLUIDO") {
+          const nota = calcularNotaEscala10(r.percentual);
+          const aprovado = nota >= NOTA_CORTE;
+          situacaoHtml = `<span class="badge ${aprovado ? "badge-aprovado" : "badge-reprovado"}">${aprovado ? "APROVADO" : "REPROVADO"} (${formatarNotaBR(nota)})</span>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${cod}</strong></td>
+            <td>${(r.candidato_nome || r.nome_completo) || "—"}</td>
+            <td>${(r.perfil || "—").toUpperCase()}</td>
+            <td>${r.vaga_destino || "—"}</td>
+            <td><span class="badge ${r.status === "CONCLUIDO" ? "badge-concluido" : "badge-pendente"}">${r.status || "PENDENTE"}</span></td>
+            <td>${situacaoHtml}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="copiarCodigo('${cod}')">Copiar</button>
+              ${r.status === "CONCLUIDO" ? `<button class="btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="verRespostas('${cod}')">Ver prova</button>` : ""}
+              <button class="btn-danger-sm" onclick="excluirRegistroAvaliacao('${cod}')">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Exportações incluindo Nota (0-10) e Situação (APROVADO / REPROVADO)
+    document.getElementById("btn-export-xlsx").addEventListener("click", () => {
+      const concluidos = listaRegistros
+        .filter(r => r.status === "CONCLUIDO")
+        .sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0))
+        .map((r, idx) => {
+          const nota = calcularNotaEscala10(r.percentual);
+          return {
+            Posicao: idx + 1,
+            Candidato: (r.candidato_nome || r.nome_completo),
+            Perfil: r.perfil,
+            Vaga_Destino: r.vaga_destino || "Administração de Pessoal",
+            Acertos: `${r.acertos}/${r.total_questoes || totalQuestoes(r.perfil)}`,
+            Nota_0_a_10: nota,
+            Aproveitamento_Pct: `${r.percentual}%`,
+            Situacao: nota >= NOTA_CORTE ? "APROVADO" : "REPROVADO",
+            Codigo: (r.codigo || r.codigo_convite),
+            Concluido_Em: r.concluido_em ? new Date(r.concluido_em).toLocaleString("pt-BR") : "",
+            ...(() => { const o = {}; let n = 0; planilhasDoPerfil(r.perfil).forEach(sh => sh.questoes.forEach(q => { n++; o["Q" + n] = r.respostas ? (r.respostas[q.id] && r.respostas[q.id].ok ? "Certa" : "Errada") : ""; })); return o; })()
+          };
+        });
+
+      const ws = XLSX.utils.json_to_sheet(concluidos);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Melhores_Notas_AP");
+      XLSX.writeFile(wb, "Ranking_Melhores_Notas_Excel_AP_ISSAA.xlsx");
+    });
+
+    document.getElementById("btn-export-pdf").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btn-export-doc").addEventListener("click", () => {
+      const htmlTable = document.getElementById("ranking-table").outerHTML;
+      const blob = new Blob(["﻿", `<h2>Ranking Melhores Notas — Avaliação Prática de Excel - AP (ISSAA)</h2>${htmlTable}`], {
+        type: "application/msword"
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Ranking_Melhores_Notas_Excel_AP_ISSAA.doc";
+      link.click();
+    });
+
+    // =========================================================================
+    // PROVA PRÁTICA — PLANILHAS MODELO, QUESTÕES E CORREÇÃO AUTOMÁTICA
+    // =========================================================================
+    const TODOS_PERFIS = ["Auxiliar", "Assistente", "Analista"];
+    const PERFIS_AVANCADOS = ["Assistente", "Analista"];
+
+    // Formatos: brl = moeda | pct = porcentagem | h = cabeçalho | t = título
+    const PLANILHAS = [
+      {
+        id: "folha",
+        titulo: "Planilha 1 — Folha de Pagamento",
+        perfis: TODOS_PERFIS,
+        info: "Considere a planilha abaixo, que representa uma folha de pagamento simplificada. As células marcadas com <strong>?</strong> devem receber as fórmulas solicitadas.",
+        cols: ["A", "B", "C", "D", "E", "F"], linhaIni: 1, linhaFim: 9,
+        celulas: {
+          A1: { v: "Empregado", f: "h" }, B1: { v: "Salário Base", f: "h" }, C1: { v: "Horas Extras 50%", f: "h" },
+          D1: { v: "Desconto INSS", f: "h" }, E1: { v: "Salário Líquido", f: "h" }, F1: { v: "Situação Hora Extra", f: "h" },
+          A2: { v: "Ana Paula Silva" }, B2: { v: 2500, f: "brl" }, C2: { v: 320, f: "brl" }, D2: { v: 245, f: "brl" }, E2: { v: 2575, f: "brl", q: true }, F2: { v: "Com Hora Extra", q: true },
+          A3: { v: "Carlos Eduardo Lima" }, B3: { v: 3200, f: "brl" }, C3: { v: 0, f: "brl" }, D3: { v: 310, f: "brl" }, E3: { v: 2890, f: "brl" },
+          A4: { v: "Fernanda Souza" }, B4: { v: 1800, f: "brl" }, C4: { v: 180, f: "brl" }, D4: { v: 158, f: "brl" }, E4: { v: 1822, f: "brl" },
+          A5: { v: "João Pedro Santos" }, B5: { v: 4100, f: "brl" }, C5: { v: 450, f: "brl" }, D5: { v: 442, f: "brl" }, E5: { v: 4108, f: "brl" },
+          A6: { v: "TOTAL / MÉDIA", f: "h" }, B6: { v: 11600, f: "brl", q: true }, E6: { v: 2848.75, f: "brl", q: true },
+          A7: { v: "Qtd. salário base > R$ 2.000", f: "h" }, B7: { v: 3, q: true },
+          A8: { v: "Maior salário base", f: "h" }, B8: { v: 4100, f: "brl", q: true },
+          A9: { v: "Menor salário líquido", f: "h" }, B9: { v: 1822, f: "brl", q: true }
+        },
+        questoes: [
+          { id: "q1", g: "PUIyK0MyLUQy", celula: "E2", enunciado: "Na célula <strong>E2</strong>, calcule o Salário Líquido de Ana Paula (Salário Base + Horas Extras − Desconto INSS).",
+            esperado: 2575, variacoes: [{ set: { C2: 100 }, esperado: 2355 }] },
+          { id: "q2", g: "PVNPTUEoQjI6QjUp", celula: "B6", enunciado: "Na célula <strong>B6</strong>, some todos os Salários Base (de B2 até B5).",
+            esperado: 11600, funcoes: ["SOMA", "SUM"], variacoes: [{ set: { B5: 0 }, esperado: 7500 }] },
+          { id: "q3", g: "PU3DiURJQShFMjpFNSk=", celula: "E6", enunciado: "Na célula <strong>E6</strong>, calcule a média dos Salários Líquidos (de E2 até E5).",
+            esperado: 2848.75, funcoes: ["MÉDIA", "MEDIA", "AVERAGE"], variacoes: [{ set: { E5: 0 }, esperado: 1821.75 }] },
+          { id: "q4", g: "PVNFKEMyPjA7IkNvbSBIb3JhIEV4dHJhIjsiU2VtIEhvcmEgRXh0cmEiKQ==", celula: "F2", enunciado: "Na célula <strong>F2</strong>, crie uma fórmula condicional que exiba <em>Com Hora Extra</em> quando C2 for maior que zero, ou <em>Sem Hora Extra</em> caso contrário.",
+            esperado: "Com Hora Extra", funcoes: ["SE", "IF"], variacoes: [{ set: { C2: 0 }, esperado: "Sem Hora Extra" }] },
+          { id: "q5", g: "PUNPTlQuU0UoQjI6QjU7Ij4yMDAwIik=", celula: "B7", enunciado: "Na célula <strong>B7</strong>, conte quantos empregados possuem Salário Base acima de R$ 2.000,00 (intervalo B2:B5).",
+            esperado: 3, funcoes: ["CONT.SE", "COUNTIF"], variacoes: [{ set: { B4: 2100 }, esperado: 4 }, { set: { B2: 2000 }, esperado: 2 }] },
+          { id: "q6", g: "PU3DgVhJTU8oQjI6QjUp", celula: "B8", enunciado: "Na célula <strong>B8</strong>, retorne o maior Salário Base da planilha (intervalo B2:B5).",
+            esperado: 4100, funcoes: ["MÁXIMO", "MAXIMO", "MAX"], variacoes: [{ set: { B5: 1000 }, esperado: 3200 }] },
+          { id: "q7", g: "PU3DjU5JTU8oRTI6RTUp", celula: "B9", enunciado: "Na célula <strong>B9</strong>, retorne o menor Salário Líquido da planilha (intervalo E2:E5).",
+            esperado: 1822, funcoes: ["MÍNIMO", "MINIMO", "MIN"], variacoes: [{ set: { E4: 5000 }, esperado: 2575 }] }
+        ]
+      },
+      {
+        id: "grafico",
+        titulo: "Planilha 2 — Gráfico",
+        perfis: TODOS_PERFIS,
+        info: "Nesta etapa você irá <strong>gerar um gráfico</strong> com base nos dados abaixo. Informe o intervalo de dados, escolha o tipo de gráfico adequado para comparar quantidades por cargo, digite o título <strong>CARGOS HPEG</strong> e clique em <strong>Gerar Gráfico</strong>. O gráfico precisa ser gerado para a questão ser considerada.",
+        cols: ["A", "B", "C"], linhaIni: 12, linhaFim: 20,
+        celulas: {
+          B12: { v: "CARGOS HPEG", f: "t" },
+          B13: { v: "CARGO", f: "h" }, C13: { v: "QUANTIDADE", f: "h" },
+          B14: { v: "ENFERMEIRO (A)" }, C14: { v: 25 },
+          B15: { v: "AUXILIAR HIGIENE LIMPEZA" }, C15: { v: 45 },
+          B16: { v: "AUXILIAR DE FARMÁCIA" }, C16: { v: 14 },
+          B17: { v: "AUXILIAR DE COZINHA" }, C17: { v: 10 },
+          B18: { v: "AGENTE DE PORTARIA" }, C18: { v: 5 },
+          B19: { v: "COPEIRO (A)" }, C19: { v: 15 },
+          B20: { v: "FARMACÊUTICO (A)" }, C20: { v: 5 }
+        },
+        questoes: [{ id: "q8", g: "SW50ZXJ2YWxvIEIxMzpDMjAg4oCiIEdyw6FmaWNvIGRlIEJhcnJhcyBvdSBDb2x1bmFzIOKAoiBUw610dWxvICJDQVJHT1MgSFBFRyI=", tipo: "grafico", enunciado: "Gere o gráfico de quantidade de funcionários por cargo." }]
+      },
+      {
+        id: "se",
+        titulo: "Planilha 3 — Funções SE / Média",
+        perfis: PERFIS_AVANCADOS,
+        info: "A função <strong>SE</strong> é uma das funções mais populares do Excel e permite fazer comparações lógicas entre um valor e aquilo que você espera. Uma instrução SE pode ter dois resultados: o primeiro se a comparação for Verdadeira, o segundo se for Falsa.<br><br><strong>Critérios do Resultado Final</strong> (com base na Porcentagem Média):<br>• Inferior a 50% → <strong>REPROVADO</strong><br>• De 50% até 60% (inclusive) → <strong>BANCO DE TALENTOS</strong><br>• Superior a 60% → <strong>APROVADO</strong>",
+        cols: ["A", "B", "C", "D", "E", "F", "G", "H", "I"], linhaIni: 21, linhaFim: 24,
+        celulas: {
+          B21: { v: "Colaborador", f: "h" }, C21: { v: "Comunicação", f: "h" }, D21: { v: "Relacionamento Interpessoal", f: "h" },
+          E21: { v: "Resiliência", f: "h" }, F21: { v: "Produtividade", f: "h" }, G21: { v: "Comprometimento", f: "h" },
+          H21: { v: "Porcentagem (Média)", f: "h" }, I21: { v: "Resultado Final", f: "h" },
+          B22: { v: "Maria" }, C22: { v: 0.2, f: "pct" }, D22: { v: 0.75, f: "pct" }, E22: { v: 0.75, f: "pct" }, F22: { v: 0.75, f: "pct" }, G22: { v: 0.75, f: "pct" },
+          H22: { v: 0.64, f: "pct", q: true }, I22: { v: "APROVADO", q: true },
+          B23: { v: "Ruan" }, C23: { v: 0.75, f: "pct" }, D23: { v: 0.75, f: "pct" }, E23: { v: 0.2, f: "pct" }, F23: { v: 0.75, f: "pct" }, G23: { v: 0.2, f: "pct" },
+          B24: { v: "Gabriel" }, C24: { v: 0.75, f: "pct" }, D24: { v: 0.75, f: "pct" }, E24: { v: 0.2, f: "pct" }, F24: { v: 0.2, f: "pct" }, G24: { v: 0.2, f: "pct" }
+        },
+        questoes: [
+          { id: "q9", g: "PU3DiURJQShDMjI6RzIyKQ==", celula: "H22", enunciado: "Na célula <strong>H22</strong>, calcule a Porcentagem Média de Maria (de C22 até G22).",
+            esperado: 0.64, funcoes: ["MÉDIA", "MEDIA", "AVERAGE"], variacoes: [{ set: { C22: 1 }, esperado: 0.8 }] },
+          { id: "q10", g: "PVNFKEgyMjw1MCU7IlJFUFJPVkFETyI7U0UoSDIyPD02MCU7IkJBTkNPIERFIFRBTEVOVE9TIjsiQVBST1ZBRE8iKSk=", celula: "I22", enunciado: "Na célula <strong>I22</strong>, utilize a função SE para exibir o Resultado Final de Maria conforme os critérios acima (REPROVADO, BANCO DE TALENTOS ou APROVADO).",
+            esperado: "APROVADO", funcoes: ["SE", "IF"],
+            variacoes: [0.4, 0.5, 0.6, 0.8].map(p => ({
+              set: { C22: p, D22: p, E22: p, F22: p, G22: p, H22: p },
+              esperado: p < 0.5 ? "REPROVADO" : (p <= 0.6 ? "BANCO DE TALENTOS" : "APROVADO")
+            })) }
+        ]
+      },
+      {
+        id: "procv",
+        titulo: "Planilha 4 — Função PROCV",
+        perfis: PERFIS_AVANCADOS,
+        info: "A função <strong>PROCV</strong> permite localizar dados em linhas de uma tabela ou intervalo, como em um banco de dados básico. Ela executa uma busca vertical (ao longo de uma coluna) com base em um valor e retorna outros dados da linha onde o valor foi encontrado. Utilize <strong>correspondência exata</strong>.",
+        cols: ["A", "B", "C", "D", "E", "F", "G", "H"], linhaIni: 14, linhaFim: 22,
+        celulas: {
+          B14: { v: "BANCO DE DADOS", f: "t" }, F14: { v: "CONSULTA", f: "t" },
+          B15: { v: "MATRÍCULA", f: "h" }, C15: { v: "COLABORADOR", f: "h" }, D15: { v: "FUNÇÃO", f: "h" },
+          F15: { v: "MATRÍCULA", f: "h" }, G15: { v: "COLABORADOR", f: "h" }, H15: { v: "FUNÇÃO", f: "h" },
+          B16: { v: 2 }, C16: { v: "MARIA" }, D16: { v: "TÉCNICA DE ENFERMAGEM" },
+          B17: { v: 51 }, C17: { v: "MANOEL" }, D17: { v: "AUXILIAR DE MANUTENÇÃO" },
+          B18: { v: 6 }, C18: { v: "LUCAS" }, D18: { v: "MOTORISTA" },
+          B19: { v: 24 }, C19: { v: "MIGUEL" }, D19: { v: "RECEPCIONISTA" },
+          B20: { v: 25 }, C20: { v: "SAMUEL" }, D20: { v: "AUXILIAR ADMINISTRATIVO" },
+          B21: { v: 30 }, C21: { v: "NOAH" }, D21: { v: "ENFERMEIRO" },
+          B22: { v: 28 }, C22: { v: "VALENTIN" }, D22: { v: "ASSISTENTE ADMINISTRATIVO" },
+          F16: { v: 6 }, G16: { v: "LUCAS", q: true }, H16: { v: "MOTORISTA", q: true },
+          F17: { v: 24 }, F18: { v: 2 }, F19: { v: 51 }, F20: { v: 25 }, F21: { v: 30 }, F22: { v: 28 }
+        },
+        questoes: [
+          { id: "q11", g: "PVBST0NWKEYxNjskQiQxNjokRCQyMjsyOzAp", celula: "G16", enunciado: "Na célula <strong>G16</strong>, busque no Banco de Dados (B16:D22) o nome do <strong>COLABORADOR</strong> da matrícula informada em F16.",
+            esperado: "LUCAS", funcoes: ["PROCV", "VLOOKUP"], variacoes: [{ set: { F16: 51 }, esperado: "MANOEL" }] },
+          { id: "q12", g: "PVBST0NWKEYxNjskQiQxNjokRCQyMjszOzAp", celula: "H16", enunciado: "Na célula <strong>H16</strong>, busque no Banco de Dados (B16:D22) a <strong>FUNÇÃO</strong> da matrícula informada em F16.",
+            esperado: "MOTORISTA", funcoes: ["PROCV", "VLOOKUP"], variacoes: [{ set: { F16: 30 }, esperado: "ENFERMEIRO" }] }
+        ]
+      },
+      {
+        id: "contse",
+        titulo: "Planilha 5 — Função CONT.SE",
+        perfis: PERFIS_AVANCADOS,
+        info: "A função <strong>CONT.SE</strong> é uma função estatística que conta o número de células que atendem a um critério — por exemplo, quantas vezes uma cidade aparece em uma lista de clientes.",
+        cols: ["A", "B", "C", "D", "E", "F", "G", "H"], linhaIni: 12, linhaFim: 31,
+        celulas: (() => {
+          const c = {
+            B12: { v: "LISTA", f: "t" }, G12: { v: "RESUMO", f: "t" },
+            B13: { v: "COLABORADOR", f: "h" }, C13: { v: "FUNÇÃO", f: "h" }, D13: { v: "HORÁRIO DE TRABALHO", f: "h" },
+            G13: { v: "FUNÇÃO", f: "h" }, H13: { v: "QUANTIDADE", f: "h" },
+            G14: { v: "AGENTE DE PORTARIA" }, H14: { v: 4, q: true },
+            G15: { v: "AUXILIAR ADMINISTRATIVO" }, G16: { v: "CAMAREIRO (A)" }, G17: { v: "COPEIRO (A)" }, G18: { v: "FARMACÊUTICO (A)" }
+          };
+          [["ELISON", "AGENTE DE PORTARIA", "20:00-08:00"], ["EMILIA", "AGENTE DE PORTARIA", "07:00-17:00"], ["GENIEL", "AGENTE DE PORTARIA", "13:00-19:00"],
+           ["GLEIBSON", "AGENTE DE PORTARIA", "08:00-20:00"], ["ELINE", "AUXILIAR ADMINISTRATIVO", "07:00-19:00"], ["FERDINANDO", "AUXILIAR ADMINISTRATIVO", "07:00-18:00"],
+           ["HINGHRED", "AUXILIAR ADMINISTRATIVO", "07:00-17:00"], ["EMANUELA", "CAMAREIRO (A)", "08:00-20:00"], ["EMILY", "CAMAREIRO (A)", "06:00-18:00"],
+           ["FABIO", "CAMAREIRO (A)", "07:00-13:00"], ["GIVALDO", "CAMAREIRO (A)", "20:00-08:00"], ["ITAIARA", "CAMAREIRO (A)", "07:00-13:00"],
+           ["ELISANGELA", "COPEIRO (A)", "08:00-18:00"], ["EVELYN", "COPEIRO (A)", "09:00-21:00"], ["FRANCISCO", "COPEIRO (A)", "18:00-06:00"],
+           ["INARA", "COPEIRO (A)", "19:00-07:00"], ["ERLANJOHN", "FARMACÊUTICO (A)", "19:00-07:00"], ["HUMBERTO", "FARMACÊUTICO (A)", "06:00-18:00"]
+          ].forEach((l, i) => { const r = 14 + i; c["B" + r] = { v: l[0] }; c["C" + r] = { v: l[1] }; c["D" + r] = { v: l[2] }; });
+          return c;
+        })(),
+        questoes: [
+          { id: "q13", g: "PUNPTlQuU0UoJEMkMTQ6JEMkMzE7RzE0KQ==", celula: "H14", enunciado: "Na célula <strong>H14</strong>, conte quantos colaboradores da LISTA (C14:C31) exercem a função informada em G14.",
+            esperado: 4, funcoes: ["CONT.SE", "COUNTIF"], variacoes: [{ set: { G14: "CAMAREIRO (A)" }, esperado: 5 }] }
+        ]
+      }
+    ];
+
+    function planilhasDoPerfil(perfil) {
+      const p = (perfil || "").toLowerCase();
+      const lista = PLANILHAS.filter(s => s.perfis.some(x => x.toLowerCase() === p));
+      return lista.length ? lista : PLANILHAS.filter(s => s.perfis.includes("Auxiliar"));
+    }
+
+    function totalQuestoes(perfil) {
+      return planilhasDoPerfil(perfil).reduce((n, s) => n + s.questoes.length, 0);
+    }
+
+    // ------------------------- Avaliador de fórmulas -------------------------
+    function normTexto(s) {
+      return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    }
+    function colNum(c) { let n = 0; for (const ch of c) n = n * 26 + ch.charCodeAt(0) - 64; return n; }
+    function colLetra(n) { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+    function tokenizar(src) {
+      const sep = src.includes(";") ? ";" : ",";
+      const toks = []; let i = 0;
+      const numRe = sep === ";" ? /^\d+([.,]\d+)?/ : /^\d+(\.\d+)?/;
+      while (i < src.length) {
+        const r = src.slice(i), ch = src[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '"' || ch === "“" || ch === "”") {
+          let j = i + 1, s = "";
+          while (j < src.length) {
+            if (/["“”]/.test(src[j])) { if (src[j + 1] === '"') { s += '"'; j += 2; continue; } break; }
+            s += src[j++];
+          }
+          if (j >= src.length) throw new Error("Texto sem aspas de fechamento");
+          toks.push({ t: "str", v: s }); i = j + 1; continue;
+        }
+        let m;
+        if ((m = r.match(/^\$?([A-Za-z]{1,3})\$?(\d+)(?::\$?([A-Za-z]{1,3})\$?(\d+))?(?![A-Za-z0-9_.(])/))) {
+          const a = m[1].toUpperCase() + m[2];
+          toks.push(m[3] ? { t: "range", a, b: m[3].toUpperCase() + m[4] } : { t: "ref", v: a });
+          i += m[0].length; continue;
+        }
+        if ((m = r.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9_.]*)\s*\(/))) { toks.push({ t: "fn", v: normTexto(m[1]) }); i += m[0].length; continue; }
+        if ((m = r.match(/^(VERDADEIRO|FALSO|TRUE|FALSE)(?![A-Za-z])/i))) { toks.push({ t: "bool", v: /^(VERDADEIRO|TRUE)$/i.test(m[1]) }); i += m[0].length; continue; }
+        if ((m = r.match(numRe))) { toks.push({ t: "num", v: parseFloat(m[0].replace(",", ".")) }); i += m[0].length; continue; }
+        if ((m = r.match(/^(<>|<=|>=|[-+*/^&=<>%()])/))) { toks.push({ t: "op", v: m[1] }); i += m[0].length; continue; }
+        if (ch === sep) { toks.push({ t: "sep" }); i++; continue; }
+        throw new Error("Caractere inválido: " + ch);
+      }
+      return toks;
+    }
+
+    function avaliarFormula(formula, dados) {
+      let src = String(formula || "").trim();
+      if (!src.startsWith("=")) throw new Error("A fórmula deve começar com =");
+      const toks = tokenizar(src.slice(1));
+      const refs = [], funcs = [];
+      let p = 0;
+      const peek = () => toks[p], next = () => toks[p++];
+      const isOp = (v) => peek() && peek().t === "op" && peek().v === v;
+
+      const valCel = (ref) => { refs.push(ref); const v = dados[ref]; return v === undefined || v === null ? "" : v; };
+      const range = (a, b) => {
+        const ma = a.match(/^([A-Z]+)(\d+)$/), mb = b.match(/^([A-Z]+)(\d+)$/);
+        const c1 = Math.min(colNum(ma[1]), colNum(mb[1])), c2 = Math.max(colNum(ma[1]), colNum(mb[1]));
+        const r1 = Math.min(+ma[2], +mb[2]), r2 = Math.max(+ma[2], +mb[2]);
+        const linhas = [];
+        for (let r = r1; r <= r2; r++) { const l = []; for (let c = c1; c <= c2; c++) l.push(valCel(colLetra(c) + r)); linhas.push(l); }
+        return { range: true, linhas };
+      };
+      const num = (v) => { if (v && v.range) throw new Error("Intervalo inválido nesta posição"); if (typeof v === "boolean") return v ? 1 : 0; if (v === "") return 0; const n = Number(v); if (isNaN(n)) throw new Error("#VALOR!"); return n; };
+      const plano = (args) => args.flatMap(a => a && a.range ? a.linhas.flat().filter(x => typeof x === "number") : [num(a)]);
+      const comparar = (a, b, op) => {
+        let x = a, y = b;
+        if (typeof x === "string" || typeof y === "string") { x = normTexto(x); y = normTexto(y); }
+        switch (op) { case "=": return x === y; case "<>": return x !== y; case "<": return x < y; case ">": return x > y; case "<=": return x <= y; case ">=": return x >= y; }
+      };
+      const criterio = (crit) => {
+        if (typeof crit === "number") return (v) => typeof v === "number" && v === crit;
+        const m = String(crit).match(/^(<>|<=|>=|=|<|>)?(.*)$/);
+        const op = m[1] || "=", alvo = m[2], n = Number(String(alvo).replace(",", "."));
+        if (alvo !== "" && !isNaN(n)) return (v) => typeof v === "number" && comparar(v, n, op);
+        const rx = new RegExp("^" + normTexto(alvo).replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+        return (v) => { const ok = rx.test(normTexto(v)); return op === "<>" ? !ok : ok; };
+      };
+
+      const FN = {
+        SOMA: a => plano(a).reduce((s, x) => s + x, 0),
+        MEDIA: a => { const l = plano(a); if (!l.length) throw new Error("#DIV/0!"); return l.reduce((s, x) => s + x, 0) / l.length; },
+        MAXIMO: a => Math.max(...plano(a)),
+        MINIMO: a => Math.min(...plano(a)),
+        SE: a => { const c = a[0] && a[0].range ? false : (typeof a[0] === "string" ? a[0] !== "" : !!num(a[0])); return c ? (a.length > 1 ? a[1] : true) : (a.length > 2 ? a[2] : false); },
+        E: a => a.every(x => !!num(x)), OU: a => a.some(x => !!num(x)),
+        ARRED: a => { const f = Math.pow(10, num(a[1] || 0)); return Math.round(num(a[0]) * f) / f; },
+        "CONT.SE": a => { const t = criterio(a[1]); return a[0].linhas.flat().filter(t).length; },
+        PROCV: a => {
+          const alvo = a[0], tab = a[1], col = num(a[2]), exata = a.length > 3 && !num(a[3]);
+          if (!tab || !tab.range) throw new Error("Matriz inválida");
+          if (col < 1 || col > tab.linhas[0].length) throw new Error("#REF!");
+          if (exata) { const l = tab.linhas.find(l => comparar(l[0], alvo, "=")); if (!l) throw new Error("#N/D"); return l[col - 1]; }
+          let achou = null;
+          for (const l of tab.linhas) { if (comparar(l[0], alvo, ">")) break; achou = l; }
+          if (!achou) throw new Error("#N/D"); return achou[col - 1];
+        }
+      };
+      const ALIAS = { SUM: "SOMA", AVERAGE: "MEDIA", MAX: "MAXIMO", MIN: "MINIMO", IF: "SE", AND: "E", OR: "OU", ROUND: "ARRED", COUNTIF: "CONT.SE", VLOOKUP: "PROCV" };
+
+      function primario() {
+        const t = next();
+        if (!t) throw new Error("Fórmula incompleta");
+        if (t.t === "num" || t.t === "str" || t.t === "bool") return t.v;
+        if (t.t === "ref") return valCel(t.v);
+        if (t.t === "range") return range(t.a, t.b);
+        if (t.t === "op" && t.v === "(") { const v = comparacao(); if (!isOp(")")) throw new Error("Parêntese não fechado"); p++; return v; }
+        if (t.t === "op" && (t.v === "-" || t.v === "+")) { const v = potencia(); return t.v === "-" ? -num(v) : num(v); }
+        if (t.t === "fn") {
+          const nome = ALIAS[t.v] || t.v; funcs.push(t.v);
+          const args = [];
+          if (!isOp(")")) { args.push(comparacao()); while (peek() && peek().t === "sep") { p++; args.push(comparacao()); } }
+          if (!isOp(")")) throw new Error("Parêntese não fechado na função " + t.v); p++;
+          if (!FN[nome]) throw new Error("Função não reconhecida: " + t.v);
+          return FN[nome](args);
+        }
+        throw new Error("Fórmula inválida");
+      }
+      function percentual() { let v = primario(); while (isOp("%")) { p++; v = num(v) / 100; } return v; }
+      function potencia() { let v = percentual(); while (isOp("^")) { p++; v = Math.pow(num(v), num(percentual())); } return v; }
+      function mult() { let v = potencia(); while (isOp("*") || isOp("/")) { const o = next().v, d = num(potencia()); if (o === "/" && d === 0) throw new Error("#DIV/0!"); v = o === "*" ? num(v) * d : num(v) / d; } return v; }
+      function soma() { let v = mult(); while (isOp("+") || isOp("-")) { const o = next().v, d = num(mult()); v = o === "+" ? num(v) + d : num(v) - d; } return v; }
+      function concat() { let v = soma(); while (isOp("&")) { p++; v = String(v) + String(soma()); } return v; }
+      function comparacao() { let v = concat(); while (peek() && peek().t === "op" && ["=", "<>", "<", ">", "<=", ">="].includes(peek().v)) { const o = next().v; v = comparar(v, concat(), o); } return v; }
+
+      const valor = comparacao();
+      if (p < toks.length) throw new Error("Fórmula inválida");
+      if (valor && valor.range) throw new Error("A fórmula retorna um intervalo, não um valor");
+      return { valor, refs, funcs };
+    }
+
+    function valoresIguais(a, b) {
+      if (typeof b === "number") return typeof a === "number" && Math.abs(a - b) < 0.005;
+      return normTexto(a) === normTexto(b);
+    }
+
+    function dadosDaPlanilha(sheet, extra) {
+      const d = {};
+      Object.entries(sheet.celulas).forEach(([k, c]) => { d[k] = c.v; });
+      return Object.assign(d, extra || {});
+    }
+
+    function corrigirQuestao(sheet, q, formula) {
+      try {
+        const base = avaliarFormula(formula, dadosDaPlanilha(sheet));
+        if (base.refs.includes(q.celula)) return { ok: false, motivo: "Referência circular" };
+        if (!base.refs.length) return { ok: false, motivo: "Fórmula sem referência às células" };
+        if (q.funcoes && !base.funcs.some(f => q.funcoes.map(normTexto).includes(f))) return { ok: false, motivo: "Função esperada não utilizada" };
+        if (!valoresIguais(base.valor, q.esperado)) return { ok: false, motivo: "Resultado incorreto (" + base.valor + ")" };
+        for (const v of q.variacoes || []) {
+          const r = avaliarFormula(formula, dadosDaPlanilha(sheet, v.set));
+          if (!valoresIguais(r.valor, v.esperado)) return { ok: false, motivo: "Fórmula não funciona para outros valores" };
+        }
+        return { ok: true, motivo: "Correta" };
+      } catch (e) {
+        return { ok: false, motivo: e.message || "Fórmula inválida" };
+      }
+    }
+
+    // ------------------------- Renderização -------------------------
+    function fmtCelula(c) {
+      if (!c) return "";
+      if (c.q) return "?";
+      if (c.f === "brl") return "R$ " + Number(c.v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (c.f === "pct") return Math.round(c.v * 100) + "%";
+      return String(c.v);
+    }
+
+    function gradeHTML(sheet) {
+      let h = `<div class="xl-wrap"><table class="xl-grid"><thead><tr><th class="xl-corner"></th>`;
+      sheet.cols.forEach(c => { h += `<th>${c}</th>`; });
+      h += `</tr></thead><tbody>`;
+      for (let r = sheet.linhaIni; r <= sheet.linhaFim; r++) {
+        h += `<tr><th class="xl-row">${r}</th>`;
+        sheet.cols.forEach(c => {
+          const cel = sheet.celulas[c + r];
+          const cls = !cel ? "" : cel.q ? "xl-q" : cel.f === "h" ? "xl-h" : cel.f === "t" ? "xl-t" : (typeof cel.v === "number" ? "xl-num" : "");
+          h += `<td class="${cls}">${fmtCelula(cel)}</td>`;
+        });
+        h += `</tr>`;
+      }
+      return h + `</tbody></table></div>`;
+    }
+
+    function graficoHTML() {
+      return `
+        <div class="grafico-builder">
+          <div class="gb-campos">
+            <div><label for="g-intervalo">Intervalo de dados</label><input id="g-intervalo" class="formula-input" placeholder="Ex.: X0:Y0" autocomplete="off"></div>
+            <div><label for="g-tipo">Tipo de gráfico</label>
+              <select id="g-tipo" class="formula-input">
+                <option value="">— Selecione —</option>
+                <option value="colunas">Colunas agrupadas</option>
+                <option value="barras">Barras agrupadas</option>
+                <option value="pizza">Pizza</option>
+                <option value="linha">Linha</option>
+                <option value="dispersao">Dispersão</option>
+              </select></div>
+            <div><label for="g-titulo">Título do gráfico</label><input id="g-titulo" class="formula-input" autocomplete="off"></div>
+          </div>
+          <button type="button" id="btn-gerar-grafico" class="btn-secondary">Gerar Gráfico</button>
+          <div id="g-msg" class="g-msg"></div>
+          <canvas id="g-canvas" width="760" height="380" class="hidden"></canvas>
+        </div>`;
+    }
+
+    let graficoGerado = null;
+
+    function gerarGrafico() {
+      const sheet = PLANILHAS.find(s => s.id === "grafico");
+      const msg = document.getElementById("g-msg"), cv = document.getElementById("g-canvas");
+      const intervalo = document.getElementById("g-intervalo").value.trim().toUpperCase().replace(/\$/g, "").replace(/\s/g, "");
+      const tipo = document.getElementById("g-tipo").value;
+      const titulo = document.getElementById("g-titulo").value.trim();
+      graficoGerado = null; cv.classList.add("hidden");
+
+      const m = intervalo.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
+      if (!m) { msg.textContent = "Intervalo inválido. O gráfico não pôde ser gerado."; return; }
+      if (!tipo) { msg.textContent = "Selecione o tipo de gráfico."; return; }
+      const r1 = Math.min(+m[2], +m[4]), r2 = Math.max(+m[2], +m[4]);
+      const c1 = Math.min(colNum(m[1]), colNum(m[3])), c2 = Math.max(colNum(m[1]), colNum(m[3]));
+      const rotulos = [], valores = [];
+      for (let r = r1; r <= r2; r++) {
+        const lab = sheet.celulas["B" + r], val = sheet.celulas["C" + r];
+        if (val && typeof val.v === "number") { rotulos.push(c1 <= 2 ? (lab ? lab.v : "") : String(r)); valores.push(c2 >= 3 ? val.v : 0); }
+      }
+      if (!valores.length || c2 < 3) { msg.textContent = "O intervalo informado não contém valores numéricos. O gráfico não pôde ser gerado."; return; }
+
+      graficoGerado = { intervalo, tipo, titulo };
+      msg.textContent = "Gráfico gerado.";
+      cv.classList.remove("hidden");
+      desenharGrafico(cv, tipo, titulo, rotulos, valores);
+    }
+
+    function desenharGrafico(cv, tipo, titulo, rot, val) {
+      const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#2d3527"; ctx.font = "bold 16px Arial"; ctx.textAlign = "center";
+      ctx.fillText(titulo || "Título do Gráfico", W / 2, 26);
+      const cores = ["#4f7536", "#8fb339", "#6b4a2b", "#b4474a", "#3b82a0", "#d39b2a", "#7a6fa8"];
+      const max = Math.max(...val) * 1.15 || 1;
+      ctx.font = "11px Arial";
+      if (tipo === "pizza") {
+        const tot = val.reduce((a, b) => a + b, 0) || 1; let ang = -Math.PI / 2;
+        val.forEach((v, i) => {
+          const a = v / tot * Math.PI * 2; ctx.beginPath(); ctx.moveTo(250, 205); ctx.arc(250, 205, 150, ang, ang + a); ctx.closePath();
+          ctx.fillStyle = cores[i % cores.length]; ctx.fill(); ang += a;
+          ctx.fillRect(450, 70 + i * 24, 14, 14); ctx.fillStyle = "#2d3527"; ctx.textAlign = "left"; ctx.fillText(`${rot[i]} (${v})`, 470, 82 + i * 24);
+        });
+        return;
+      }
+      if (tipo === "barras") {
+        const x0 = 200, y0 = 45, w = W - x0 - 40, h = H - y0 - 30, bh = h / val.length;
+        val.forEach((v, i) => {
+          const bw = v / max * w; ctx.fillStyle = "#4f7536"; ctx.fillRect(x0, y0 + i * bh + bh * 0.2, bw, bh * 0.6);
+          ctx.fillStyle = "#2d3527"; ctx.textAlign = "right"; ctx.fillText(rot[i], x0 - 6, y0 + i * bh + bh / 2 + 4);
+          ctx.textAlign = "left"; ctx.fillText(v, x0 + bw + 4, y0 + i * bh + bh / 2 + 4);
+        });
+        ctx.strokeStyle = "#999"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + h); ctx.stroke();
+        return;
+      }
+      const x0 = 50, y0 = 45, w = W - x0 - 20, h = H - y0 - 70, step = w / val.length;
+      ctx.strokeStyle = "#999"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + h); ctx.lineTo(x0 + w, y0 + h); ctx.stroke();
+      const pts = val.map((v, i) => [x0 + step * i + step / 2, y0 + h - v / max * h]);
+      if (tipo === "colunas") {
+        val.forEach((v, i) => { const bh = v / max * h; ctx.fillStyle = "#4f7536"; ctx.fillRect(x0 + step * i + step * 0.2, y0 + h - bh, step * 0.6, bh); });
+      } else if (tipo === "linha") {
+        ctx.strokeStyle = "#4f7536"; ctx.lineWidth = 2; ctx.beginPath(); pts.forEach((pt, i) => i ? ctx.lineTo(...pt) : ctx.moveTo(...pt)); ctx.stroke(); ctx.lineWidth = 1;
+      }
+      pts.forEach((pt, i) => {
+        if (tipo !== "colunas") { ctx.fillStyle = "#4f7536"; ctx.beginPath(); ctx.arc(pt[0], pt[1], 4, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = "#2d3527"; ctx.textAlign = "center"; ctx.fillText(val[i], pt[0], pt[1] - 6);
+        ctx.save(); ctx.translate(pt[0], y0 + h + 10); ctx.rotate(-0.45); ctx.textAlign = "right"; ctx.fillText(rot[i], 0, 0); ctx.restore();
+      });
+    }
+
+    function corrigirGrafico(g) {
+      if (!g) return { ok: false, motivo: "Gráfico não gerado" };
+      const intervaloOk = ["B13:C20", "B14:C20", "C13:B20", "C14:B20"].includes(g.intervalo);
+      const tipoOk = ["colunas", "barras"].includes(g.tipo);
+      const tituloOk = normTexto(g.titulo) === "CARGOS HPEG";
+      if (!intervaloOk) return { ok: false, motivo: "Intervalo incorreto (" + g.intervalo + ")" };
+      if (!tipoOk) return { ok: false, motivo: "Tipo de gráfico inadequado (" + g.tipo + ")" };
+      if (!tituloOk) return { ok: false, motivo: "Título incorreto" };
+      return { ok: true, motivo: "Correto" };
+    }
+
+    function montarProva(perfil) {
+      graficoGerado = null;
+      const sheets = planilhasDoPerfil(perfil);
+      let n = 0;
+      document.getElementById("exam-body").innerHTML = sheets.map(s => `
+        <section class="exam-sheet">
+          <h3 class="exam-sheet-title">${s.titulo}</h3>
+          <div class="exam-sheet-info">${s.info}</div>
+          ${gradeHTML(s)}
+          ${s.questoes.map(q => {
+            n++;
+            if (q.tipo === "grafico") return `<div class="form-group exam-q"><label>${n}. ${q.enunciado}</label>${graficoHTML()}</div>`;
+            return `<div class="form-group exam-q"><label for="${q.id}">${n}. ${q.enunciado}</label>
+              <input type="text" id="${q.id}" class="formula-input" placeholder="Digite a fórmula começando com =" autocomplete="off" spellcheck="false"></div>`;
+          }).join("")}
+        </section>`).join("");
+      document.getElementById("exam-total-questoes").textContent = n;
+      const btnG = document.getElementById("btn-gerar-grafico");
+      if (btnG) btnG.addEventListener("click", gerarGrafico);
+    }
+
+    function baixarPlanilhaModelo() {
+      if (!candidatoAtual) return;
+      const wb = XLSX.utils.book_new();
+      planilhasDoPerfil(candidatoAtual.perfil).forEach(s => {
+        const ws = {};
+        Object.entries(s.celulas).forEach(([ref, c]) => {
+          if (c.q) return;
+          ws[ref] = typeof c.v === "number" ? { t: "n", v: c.v, z: c.f === "brl" ? '"R$" #,##0.00' : c.f === "pct" ? "0%" : undefined } : { t: "s", v: c.v };
+        });
+        ws["!ref"] = `A1:${s.cols[s.cols.length - 1]}${s.linhaFim}`;
+        ws["!cols"] = s.cols.map(() => ({ wch: 22 }));
+        XLSX.utils.book_append_sheet(wb, ws, s.titulo.replace(/^Planilha \d+ — /, "").replace(/[\\/?*[\]:]/g, "-").slice(0, 31));
+      });
+      XLSX.writeFile(wb, "Planilha_Modelo_Avaliacao_ISSAA.xlsx");
+    }
+
+    // =========================================================================
+    // FLUXO DO CANDIDATO
+    // =========================================================================
+    document.getElementById("candidate-code").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    });
+
+    document.getElementById("btn-baixar-modelo").addEventListener("click", baixarPlanilhaModelo);
+
+    document.getElementById("btn-start-exam").addEventListener("click", async () => {
+      const codigo = document.getElementById("candidate-code").value.trim().toUpperCase();
+      if (!codigo) {
+        mostrarMensagem("entry-feedback", "Digite o código de acesso individual fornecido pela Administração de Pessoal.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .select("codigo, candidato_nome, perfil, status")
+        .eq("codigo", codigo)
+        .maybeSingle();
+
+      if (error || !data) {
+        mostrarMensagem("entry-feedback", "Código inválido ou não encontrado. Verifique com a Administração de Pessoal.");
+        return;
+      }
+
+      if (data.status === "CONCLUIDO") {
+        mostrarMensagem("entry-feedback", "Este código de avaliação já foi utilizado e finalizado.");
+        return;
+      }
+
+      candidatoAtual = data;
+      document.getElementById("exam-candidate-info").textContent =
+        `Candidato: ${data.candidato_nome} | Cargo: ${data.perfil} | Código: ${data.codigo}`;
+      montarProva(data.perfil);
+      mostrarTela("view-exam");
+      window.scrollTo(0, 0);
+    });
+
+    document.getElementById("btn-submit-exam").addEventListener("click", async () => {
+      if (!candidatoAtual) return;
+
+      const sheets = planilhasDoPerfil(candidatoAtual.perfil);
+      const respostas = {};
+      let acertos = 0, total = 0, vazias = 0;
+
+      sheets.forEach(s => s.questoes.forEach(q => {
+        total++;
+        let r;
+        if (q.tipo === "grafico") {
+          r = corrigirGrafico(graficoGerado);
+          respostas[q.id] = { resposta: graficoGerado ? `${graficoGerado.intervalo} | ${graficoGerado.tipo} | ${graficoGerado.titulo}` : "", ...r };
+          if (!graficoGerado) vazias++;
+        } else {
+          const formula = document.getElementById(q.id).value.trim();
+          if (!formula) vazias++;
+          r = formula ? corrigirQuestao(s, q, formula) : { ok: false, motivo: "Sem resposta" };
+          respostas[q.id] = { celula: q.celula, resposta: formula, ...r };
+        }
+        if (r.ok) acertos++;
+      }));
+
+      if (vazias > 0 && !confirm(`Existem ${vazias} questão(ões) sem resposta. Deseja enviar mesmo assim?`)) return;
+
+      const btn = document.getElementById("btn-submit-exam");
+      btn.disabled = true; btn.textContent = "Enviando...";
+
+      const percentual = Math.round((acertos / total) * 100);
+      const payload = { status: "CONCLUIDO", acertos, percentual, concluido_em: new Date().toISOString() };
+
+      let { error } = await supabaseClient.from(TABELA_AVALIACOES)
+        .update({ ...payload, respostas, total_questoes: total })
+        .eq("codigo", candidatoAtual.codigo);
+
+      if (error && /respostas|total_questoes|column/i.test(error.message)) {
+        ({ error } = await supabaseClient.from(TABELA_AVALIACOES).update(payload).eq("codigo", candidatoAtual.codigo));
+      }
+
+      if (error) {
+        btn.disabled = false; btn.textContent = "Finalizar e Enviar Avaliação";
+        mostrarMensagem("exam-feedback", "Erro ao enviar avaliação: " + error.message);
+        return;
+      }
+
+      candidatoAtual = null;
+      document.getElementById("view-exam").innerHTML = `
+        <div style="text-align:center; padding: 36px 20px;">
+          <img class="issaa-logo-img" src="${document.querySelector('.login-logo').src}" alt="ISSAA">
+          <div class="login-divisor"></div>
+          <div style="width:56px; height:56px; border-radius:50%; background:#e5f7e9; color:#2f855a; display:flex; align-items:center; justify-content:center; font-size:28px; margin: 16px auto;">✓</div>
+          <h2 style="font-size:20px; color:#6b4a2b; margin-bottom:10px;">Avaliação encerrada e enviada com sucesso!</h2>
+          <p style="font-size:13.5px; color:#475569; max-width:520px; margin: 0 auto 16px; line-height:1.5;">
+            Suas respostas da <strong>Avaliação Prática de Excel</strong> foram registradas no sistema do <strong>ISSAA</strong>.
+          </p>
+          <div class="login-aviso sucesso" style="max-width:480px; margin: 0 auto 24px; text-align:left;">
+            A correção e o resultado final são de acesso exclusivo da Administração de Pessoal, que entrará em contato conforme as etapas do processo seletivo.
+          </div>
+          <button onclick="window.location.reload()" class="botao-largo" style="max-width:260px;">Concluir e Sair</button>
+        </div>`;
+    });
+
+    // ------------------------- Respostas no painel Master -------------------------
+    function gabarito(q) { try { return decodeURIComponent(escape(atob(q.g || ""))); } catch (_) { return "—"; } }
+    function escHTML(t) { return String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    let respostasFiltro = "TODAS", respostasCodigoAtual = null;
+
+    function filtrarRespostas(f) { respostasFiltro = f; verRespostas(respostasCodigoAtual); }
+
+    function verRespostas(codigo) {
+      const r = listaRegistros.find(x => (x.codigo || x.codigo_convite) === codigo);
+      if (!r) return;
+      if (respostasCodigoAtual !== codigo) respostasFiltro = "TODAS";
+      respostasCodigoAtual = codigo;
+      const box = document.getElementById("respostas-conteudo");
+      const total = r.total_questoes || totalQuestoes(r.perfil);
+      const nota = calcularNotaEscala10(r.percentual);
+      const aprovado = nota >= NOTA_CORTE;
+      const resp = r.respostas || null;
+
+      let html = `
+        <div class="rv-head">
+          <div>
+            <div class="rv-nome">${escHTML(r.candidato_nome || r.nome_completo)}</div>
+            <div class="rv-meta">Cargo: <strong>${escHTML(r.perfil)}</strong> • Vaga: ${escHTML(r.vaga_destino || "—")} • Código: ${escHTML(codigo)} • Concluído em: ${r.concluido_em ? new Date(r.concluido_em).toLocaleString("pt-BR") : "—"}</div>
+          </div>
+          <div class="rv-kpis">
+            <div class="rv-kpi"><span>Nota</span><strong class="${aprovado ? "ok" : "nok"}">${formatarNotaBR(nota)}</strong></div>
+            <div class="rv-kpi"><span>Acertos</span><strong class="ok">${r.acertos}</strong></div>
+            <div class="rv-kpi"><span>Erros</span><strong class="nok">${Math.max(total - (r.acertos || 0), 0)}</strong></div>
+            <div class="rv-kpi"><span>Situação</span><strong class="${aprovado ? "ok" : "nok"}">${aprovado ? "APROVADO" : "REPROVADO"}</strong></div>
+          </div>
+        </div>`;
+
+      if (!resp) {
+        html += `<div class="login-aviso">As respostas detalhadas não foram salvas para esta prova (ela foi feita antes da atualização ou o script SQL v3 ainda não foi rodado no Supabase). Só é possível ver a nota geral.</div>`;
+        box.innerHTML = html;
+        document.getElementById("modal-respostas").classList.remove("hidden");
+        return;
+      }
+
+      html += `<div class="rv-filtros no-print">
+          ${["TODAS", "ERRADAS", "CERTAS"].map(f => `<button class="tab-btn ${respostasFiltro === f ? "active" : ""}" onclick="filtrarRespostas('${f}')">${f === "TODAS" ? "Todas as questões" : f === "ERRADAS" ? "✗ Só as erradas" : "✓ Só as certas"}</button>`).join("")}
+          <button class="btn-secondary" onclick="imprimirRespostas()">Imprimir / PDF</button>
+        </div>`;
+
+      // Resumo em mapa (1 a N)
+      let n = 0;
+      html += `<div class="rv-mapa">`;
+      planilhasDoPerfil(r.perfil).forEach(s => s.questoes.forEach(q => {
+        n++; const a = resp[q.id] || {};
+        html += `<a href="#rv-${q.id}" class="rv-bolinha ${a.ok ? "ok" : "nok"}" title="Questão ${n}: ${a.ok ? "Correta" : "Errada"}">${n}</a>`;
+      }));
+      html += `</div>`;
+
+      n = 0;
+      planilhasDoPerfil(r.perfil).forEach(s => {
+        let blocos = "";
+        s.questoes.forEach(q => {
+          n++;
+          const a = resp[q.id] || {};
+          if (respostasFiltro === "ERRADAS" && a.ok) return;
+          if (respostasFiltro === "CERTAS" && !a.ok) return;
+          blocos += `
+            <div id="rv-${q.id}" class="rv-q ${a.ok ? "ok" : "nok"}">
+              <div class="rv-q-top">
+                <span class="rv-q-num">Questão ${n}</span>
+                <span class="badge ${a.ok ? "badge-aprovado" : "badge-reprovado"}">${a.ok ? "✓ ACERTOU" : "✗ ERROU"}</span>
+              </div>
+              <div class="rv-q-enun">${q.enunciado}</div>
+              <div class="rv-linha"><span>Resposta do candidato:</span><code>${escHTML(a.resposta || "— sem resposta —")}</code></div>
+              ${a.ok ? "" : `<div class="rv-linha"><span>Motivo do erro:</span><em>${escHTML(a.motivo || "Incorreta")}</em></div>`}
+              <div class="rv-linha"><span>Gabarito (exemplo):</span><code class="gab">${escHTML(gabarito(q))}</code></div>
+            </div>`;
+        });
+        if (blocos) html += `<div class="rv-sheet"><h4>${s.titulo}</h4><details><summary>Ver planilha modelo</summary>${gradeHTML(s)}</details>${blocos}</div>`;
+      });
+
+      box.innerHTML = html;
+      document.getElementById("modal-respostas").classList.remove("hidden");
+    }
+
+    function imprimirRespostas() {
+      const w = window.open("", "_blank");
+      const css = [...document.querySelectorAll("style")].map(x => x.outerHTML).join("");
+      w.document.write(`<html><head><meta charset="utf-8"><title>Prova - ${respostasCodigoAtual}</title>${css}<style>body{display:block;background:#fff;padding:20px}.no-print{display:none!important}details{display:none}</style></head><body>${document.getElementById("respostas-conteudo").innerHTML}</body></html>`);
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+    }
+
+    // Desempenho por questão (quantos acertaram / erraram cada questão)
+    function renderizarDesempenhoQuestoes(registros) {
+      const box = document.getElementById("desempenho-questoes");
+      if (!box) return;
+      const perfilFiltro = document.getElementById("filter-perfil").value;
+      const comResp = registros.filter(r => r.respostas);
+      if (!comResp.length) { box.innerHTML = `<p style="font-size:13px; color:#64748b;">Ainda não há provas com respostas detalhadas para este filtro.</p>`; return; }
+      const base = perfilFiltro === "TODOS" ? "Assistente" : perfilFiltro;
+      let n = 0, linhas = "";
+      planilhasDoPerfil(base).forEach(s => s.questoes.forEach(q => {
+        n++;
+        const fizeram = comResp.filter(r => planilhasDoPerfil(r.perfil).some(x => x.questoes.includes(q)));
+        if (!fizeram.length) return;
+        const acert = fizeram.filter(r => r.respostas[q.id] && r.respostas[q.id].ok).length;
+        const pct = Math.round(acert / fizeram.length * 100);
+        const errou = fizeram.filter(r => !(r.respostas[q.id] && r.respostas[q.id].ok)).map(r => escHTML(r.candidato_nome || r.nome_completo));
+        linhas += `<tr>
+          <td><strong>${n}</strong></td>
+          <td>${s.titulo.replace(/^Planilha \d+ — /, "")} — ${q.celula || "Gráfico"}</td>
+          <td style="color:#166534; font-weight:700;">${acert}</td>
+          <td style="color:#991b1b; font-weight:700;">${fizeram.length - acert}</td>
+          <td style="min-width:140px;"><div class="progress-bar-bg" style="margin:0;"><div class="progress-bar-fill ${pct < 70 ? "reprovado" : ""}" style="width:${pct}%"></div></div><small>${pct}% de acerto</small></td>
+          <td style="font-size:11.5px; color:#64748b;">${errou.join(", ") || "—"}</td>
+        </tr>`;
+      }));
+      box.innerHTML = `<div style="overflow-x:auto;"><table><thead><tr><th>Questão</th><th>Assunto / Célula</th><th>Acertaram</th><th>Erraram</th><th>Aproveitamento</th><th>Quem errou</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+    }
+  </script>
+</body>
+</html>
